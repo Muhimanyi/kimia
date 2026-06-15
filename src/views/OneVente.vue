@@ -1,0 +1,19 @@
+<template>
+  <admin-layout>
+    <div
+      class="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] lg:p-6"
+    >
+      <div class="flex gap-2 items-center w-full">
+        <PageBreadcrumb :pageTitle="currentPageTitle" class="w-full items-center" />
+      </div>
+    </div>
+  </admin-layout>
+</template>
+
+<script setup>
+import AdminLayout from '../components/layout/AdminLayout.vue'
+import { ref } from 'vue'
+import PageBreadcrumb from '@/components/common/PageBreadcrumb.vue'
+const currentPageTitle = ref('Entreprise: Mulose . Vente')
+</script>
+
