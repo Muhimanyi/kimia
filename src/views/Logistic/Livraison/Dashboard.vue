@@ -1,113 +1,79 @@
 <template>
-    <div class="p-8 space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-300 ease-out pb-20 font-inter">
+    <div class="p-4 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300 ease-out font-inter">
 
         <!-- Header -->
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-                <h1
-                    class="text-4xl font-black uppercase tracking-tighter text-slate-900 dark:text-white font-poppins leading-none">
+                <h1 class="text-2xl font-black uppercase tracking-tighter text-slate-900 dark:text-white font-poppins leading-none">
                     Performance <span class="text-amani-primary">Livraison</span>
                 </h1>
-                <p
-                    class="text-[11px] text-slate-400 uppercase font-black tracking-[0.4em] mt-3 font-poppins flex items-center gap-3">
-                    <span class="w-2 h-2 bg-amani-primary rounded-full animate-pulse shadow-[0_0_8px_#3F5EB5]"></span>
+                <p class="text-[8px] text-slate-400 uppercase font-black tracking-[0.3em] mt-2 font-poppins flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 bg-amani-primary rounded-full animate-pulse"></span>
                     Optimisation des flux sortants & OTIF
                 </p>
             </div>
-            <div
-                class="flex items-center gap-4 bg-white/50 dark:bg-slate-800/50 p-2 rounded-2xl border border-white dark:border-slate-700 shadow-xl backdrop-blur-md relative overflow-hidden group">
-                <div
-                    class="absolute inset-0 bg-gradient-to-r from-amani-primary/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000">
+            <div class="flex items-center gap-2 bg-white/50 dark:bg-slate-800/50 p-1.5 rounded-xl border border-white dark:border-slate-700 shadow backdrop-blur-md relative overflow-hidden group">
+                <div class="px-3 py-1 border-r border-slate-200 dark:border-slate-700">
+                    <p class="text-[7px] text-slate-400 uppercase font-black tracking-widest leading-none mb-0.5">Période</p>
+                    <p class="text-[10px] font-black text-slate-900 dark:text-white font-poppins uppercase">Avril 2026</p>
                 </div>
-                <div class="px-6 py-2 border-r border-slate-200 dark:border-slate-700">
-                    <p class="text-[8px] text-slate-400 uppercase font-black tracking-widest leading-none mb-1">Période
-                    </p>
-                    <p class="text-xs font-black text-slate-900 dark:text-white font-poppins uppercase">Avril 2026</p>
-                </div>
-                <div class="px-6 py-2">
-                    <p class="text-[8px] text-slate-400 uppercase font-black tracking-widest leading-none mb-1">Status
-                        Global</p>
-                    <span
-                        class="flex items-center gap-2 text-emerald-500 text-[10px] font-black uppercase font-poppins">
-                        <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span> Optimal
+                <div class="px-3 py-1">
+                    <p class="text-[7px] text-slate-400 uppercase font-black tracking-widest leading-none mb-0.5">Status Global</p>
+                    <span class="flex items-center gap-1 text-emerald-500 text-[8px] font-black uppercase font-poppins">
+                        <span class="w-1 h-1 bg-emerald-500 rounded-full"></span> Optimal
                     </span>
                 </div>
             </div>
         </div>
 
         <!-- KPIs Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div v-for="kpi in kpiConfigs" :key="kpi.label"
-                class="bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl p-8 rounded-3xl border border-white dark:border-slate-800 shadow-3xl group hover:scale-[1.02] transition-all duration-500 relative overflow-hidden">
-                <div
-                    class="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-20 group-hover:scale-125 transition-all duration-700">
-                    <component :is="kpi.icon" class="w-20 h-20" :class="`text-${kpi.color}-500`" />
+                class="bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl p-4 rounded-2xl border border-white dark:border-slate-800 shadow group hover:scale-[1.02] transition-all duration-500 relative overflow-hidden">
+                <p class="text-[8px] font-black uppercase text-slate-400 tracking-widest font-poppins mb-3">{{ kpi.label }}</p>
+                <div class="flex items-baseline gap-1">
+                    <h3 class="text-2xl font-black font-poppins tracking-tighter text-slate-900 dark:text-white">{{ kpi.value }}</h3>
+                    <span v-if="kpi.suffix" class="text-[10px] font-black text-slate-400 font-poppins">{{ kpi.suffix }}</span>
                 </div>
-
-                <p class="text-[10px] font-black uppercase text-slate-400 tracking-widest font-poppins mb-6">{{
-                    kpi.label }}</p>
-                <div class="flex items-baseline gap-2">
-                    <h3 class="text-4xl font-black font-poppins tracking-tighter text-slate-900 dark:text-white">{{
-                        kpi.value }}</h3>
-                    <span v-if="kpi.suffix" class="text-sm font-black text-slate-400 font-poppins">{{ kpi.suffix
-                    }}</span>
-                </div>
-
-                <div class="mt-6 flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-xl flex items-center justify-center shadow-lg"
+                <div class="mt-3 flex items-center gap-2">
+                    <div class="w-6 h-6 rounded-lg flex items-center justify-center shadow"
                         :class="`bg-${kpi.color}-500 text-white shadow-${kpi.color}-500/20`">
-                        <component :is="kpi.subIcon" class="w-4 h-4" />
+                        <component :is="kpi.subIcon" class="w-3 h-3" />
                     </div>
-                    <p class="text-[9px] font-black uppercase tracking-widest font-poppins"
-                        :class="`text-${kpi.color}-600`">{{ kpi.subText }}</p>
+                    <p class="text-[8px] font-black uppercase tracking-widest font-poppins" :class="`text-${kpi.color}-600`">{{ kpi.subText }}</p>
                 </div>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <!-- Alerts & Actions -->
-            <div class="lg:col-span-4 space-y-8">
-                <!-- Alerts Card -->
-                <div
-                    class="bg-slate-900 dark:bg-slate-950 p-10 rounded-3xl shadow-4xl relative overflow-hidden border border-white/5">
-                    <div class="absolute -top-10 -right-10 w-40 h-40 bg-rose-500/10 rounded-full blur-[100px]"></div>
-
-                    <h2
-                        class="text-xl font-black uppercase tracking-tighter text-white font-poppins mb-8 flex items-center gap-4">
-                        <div class="w-2 h-8 bg-rose-500 rounded-full"></div> Alertes Logistiques
+            <div class="lg:col-span-4 space-y-4">
+                <div class="bg-slate-900 dark:bg-slate-950 p-4 rounded-2xl shadow relative overflow-hidden border border-white/5">
+                    <h2 class="text-sm font-black uppercase tracking-tighter text-white font-poppins mb-4 flex items-center gap-2">
+                        <div class="w-1 h-4 bg-rose-500 rounded-full"></div> Alertes Logistiques
                     </h2>
-
-                    <div class="space-y-6">
+                    <div class="space-y-3">
                         <div v-if="kpis.lateCount > 0"
-                            class="flex gap-4 p-5 bg-white/5 rounded-2xl border border-white/5 hover:bg-white/10 transition-colors group">
-                            <TriangleAlert class="w-6 h-6 text-rose-500 shrink-0 group-hover:animate-bounce" />
+                            class="flex gap-3 p-3 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition-colors group">
+                            <TriangleAlert class="w-4 h-4 text-rose-500 shrink-0 group-hover:animate-bounce" />
                             <div>
-                                <p class="text-[11px] font-black text-white uppercase tracking-widest mb-1">{{
-                                    kpis.lateCount }} Livraisons Critiques</p>
-                                <p class="text-[9px] text-white/40 font-black uppercase leading-relaxed">Retard constaté
-                                    sur le délai contractuel client</p>
+                                <p class="text-[9px] font-black text-white uppercase tracking-widest mb-0.5">{{ kpis.lateCount }} Livraisons Critiques</p>
+                                <p class="text-[8px] text-white/40 font-black uppercase leading-relaxed">Retard constaté sur le délai contractuel client</p>
                             </div>
                         </div>
-                        <div
-                            class="flex gap-4 p-5 bg-white/5 rounded-2xl border border-white/5 hover:bg-white/10 transition-colors group">
-                            <TrendingUp
-                                class="w-6 h-6 text-amani-primary shrink-0 group-hover:scale-110 transition-transform" />
+                        <div class="flex gap-3 p-3 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition-colors group">
+                            <TrendingUp class="w-4 h-4 text-amani-primary shrink-0 group-hover:scale-110 transition-transform" />
                             <div>
-                                <p class="text-[11px] font-black text-white uppercase tracking-widest mb-1">Optimisation
-                                    Coûts</p>
-                                <p class="text-[9px] text-white/40 font-black uppercase leading-relaxed">2 BLs dépassent
-                                    le seuil de rentabilité (> 100$)</p>
+                                <p class="text-[9px] font-black text-white uppercase tracking-widest mb-0.5">Optimisation Coûts</p>
+                                <p class="text-[8px] text-white/40 font-black uppercase leading-relaxed">2 BLs dépassent le seuil de rentabilité (> 100$)</p>
                             </div>
                         </div>
                     </div>
-
-                    <div class="mt-10 pt-10 border-t border-white/5 grid grid-cols-1 gap-4">
-                        <button
-                            class="w-full py-5 bg-amani-primary text-white rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] shadow-xl shadow-amani-primary/20 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-4 font-poppins">
-                            <Truck class="w-5 h-5" /> Allouer Transport
+                    <div class="mt-4 pt-4 border-t border-white/5 grid grid-cols-1 gap-2">
+                        <button class="w-full py-3 bg-amani-primary text-white rounded-xl text-[8px] font-black uppercase tracking-widest shadow hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3 font-poppins">
+                            <Truck class="w-4 h-4" /> Allouer Transport
                         </button>
-                        <button
-                            class="w-full py-5 bg-white/5 text-white/70 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] hover:bg-white/10 transition-all font-poppins">
+                        <button class="w-full py-3 bg-white/5 text-white/70 rounded-xl text-[8px] font-black uppercase tracking-widest hover:bg-white/10 transition-all font-poppins">
                             Voir le détail complet
                         </button>
                     </div>
@@ -115,80 +81,57 @@
             </div>
 
             <!-- Carriers Performance -->
-            <div
-                class="lg:col-span-8 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl p-10 rounded-3xl border border-white dark:border-slate-800 shadow-3xl">
-                <div class="flex items-center justify-between mb-12">
-                    <div class="flex items-center gap-4">
-                        <div
-                            class="w-12 h-12 bg-emerald-500 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                            <Activity class="w-6 h-6" />
+            <div class="lg:col-span-8 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl p-4 rounded-2xl border border-white dark:border-slate-800 shadow">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 bg-emerald-500 text-white rounded-lg flex items-center justify-center shadow">
+                            <Activity class="w-4 h-4" />
                         </div>
                         <div>
-                            <h2
-                                class="text-2xl font-black uppercase tracking-tighter text-slate-800 dark:text-white font-poppins leading-none tracking-tighter">
-                                Ranking Transporteurs</h2>
-                            <p
-                                class="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-2 font-poppins">
-                                Performance OTIF consolidée</p>
+                            <h2 class="text-sm font-black uppercase tracking-tighter text-slate-800 dark:text-white font-poppins leading-none">Ranking Transporteurs</h2>
+                            <p class="text-[8px] text-slate-400 font-black uppercase tracking-widest mt-0.5 font-poppins">Performance OTIF consolidée</p>
                         </div>
                     </div>
-                    <div
-                        class="px-6 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl text-[9px] font-black uppercase text-slate-400 tracking-widest border border-slate-100 dark:border-slate-700">
-                        Top 3 Prestataires</div>
+                    <div class="px-3 py-1 bg-slate-50 dark:bg-slate-800 rounded-lg text-[8px] font-black uppercase text-slate-400 tracking-widest border border-slate-100 dark:border-slate-700">Top 3 Prestataires</div>
                 </div>
 
                 <div class="overflow-x-auto custom-scrollbar">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr
-                                class="text-slate-400 text-[10px] font-black uppercase tracking-widest bg-slate-50/20 dark:bg-slate-950/20 border-b border-slate-100 dark:border-slate-800 font-poppins">
-                                <th class="p-8">Transporteur & Flotte</th>
-                                <th class="p-8 text-right">Flux Traités</th>
-                                <th class="p-8 text-right">Indice OTIF</th>
-                                <th class="p-8 text-right">Coût Moyen / BL</th>
+                            <tr class="text-slate-400 text-[8px] font-black uppercase tracking-widest bg-slate-50/20 dark:bg-slate-950/20 border-b border-slate-100 dark:border-slate-800 font-poppins">
+                                <th class="p-3">Transporteur & Flotte</th>
+                                <th class="p-3 text-right">Flux Traités</th>
+                                <th class="p-3 text-right">Indice OTIF</th>
+                                <th class="p-3 text-right">Coût Moyen / BL</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-50 dark:divide-slate-800/50">
                             <tr v-for="carrier in topCarriers" :key="carrier.name"
                                 class="group hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-all duration-300">
-                                <td class="p-8">
-                                    <div class="flex items-center gap-6">
-                                        <div
-                                            class="w-14 h-14 bg-white dark:bg-slate-800 rounded-2xl flex items-center justify-center shadow-xl border border-slate-100 dark:border-slate-700 group-hover:scale-110 transition-transform">
-                                            <Ship
-                                                class="w-7 h-7 text-amani-primary group-hover:text-amani-accent transition-colors" />
+                                <td class="p-3">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-white dark:bg-slate-800 rounded-xl flex items-center justify-center shadow border border-slate-100 dark:border-slate-700 group-hover:scale-110 transition-transform">
+                                            <Ship class="w-5 h-5 text-amani-primary group-hover:text-amani-accent transition-colors" />
                                         </div>
                                         <div>
-                                            <p
-                                                class="text-lg font-black uppercase tracking-tighter text-slate-900 dark:text-white font-poppins leading-none group-hover:text-amani-primary transition-colors">
-                                                {{ carrier.name }}</p>
-                                            <p
-                                                class="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-2">
-                                                Partenariat Certifié</p>
+                                            <p class="text-xs font-black uppercase tracking-tighter text-slate-900 dark:text-white font-poppins leading-none group-hover:text-amani-primary transition-colors">{{ carrier.name }}</p>
+                                            <p class="text-[7px] text-slate-400 font-black uppercase tracking-widest mt-0.5">Partenariat Certifié</p>
                                         </div>
                                     </div>
                                 </td>
-                                <td class="p-8 text-right">
-                                    <span class="text-xl font-black font-poppins text-slate-400 tracking-tighter">{{
-                                        carrier.count }}</span>
+                                <td class="p-3 text-right">
+                                    <span class="text-sm font-black font-poppins text-slate-400 tracking-tighter">{{ carrier.count }}</span>
                                 </td>
-                                <td class="p-8 text-right">
+                                <td class="p-3 text-right">
                                     <div class="inline-flex flex-col items-end">
-                                        <span
-                                            class="text-2xl font-black font-poppins text-emerald-500 tracking-tighter leading-none">{{
-                                                carrier.otif }}%</span>
-                                        <div
-                                            class="w-20 h-1 bg-slate-100 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
-                                            <div class="h-full bg-emerald-500" :style="{ width: carrier.otif + '%' }">
-                                            </div>
+                                        <span class="text-lg font-black font-poppins text-emerald-500 tracking-tighter leading-none">{{ carrier.otif }}%</span>
+                                        <div class="w-16 h-1 bg-slate-100 dark:bg-slate-800 rounded-full mt-1 overflow-hidden">
+                                            <div class="h-full bg-emerald-500" :style="{ width: carrier.otif + '%' }"></div>
                                         </div>
                                     </div>
                                 </td>
-                                <td class="p-8 text-right">
-                                    <span
-                                        class="text-xl font-black font-poppins text-slate-900 dark:text-white tracking-tighter underline decoration-amani-primary/30">{{
-                                            carrier.avg_cost.toLocaleString() }} <span
-                                            class="text-xs opacity-30">$</span></span>
+                                <td class="p-3 text-right">
+                                    <span class="text-sm font-black font-poppins text-slate-900 dark:text-white tracking-tighter underline decoration-amani-primary/30">{{ carrier.avg_cost.toLocaleString() }} <span class="text-[8px] opacity-30">$</span></span>
                                 </td>
                             </tr>
                         </tbody>
@@ -273,11 +216,4 @@ const topCarriers = computed(() => {
     border-radius: 10px;
 }
 
-.shadow-3xl {
-    shadow: 0 35px 60px -15px rgba(0, 0, 0, 0.3);
-}
-
-.shadow-4xl {
-    shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.4);
-}
 </style>

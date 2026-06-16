@@ -107,6 +107,8 @@
                           <th class="p-4">Projet N3</th>
                           <th class="p-4">Intervenants</th>
                           <th class="p-4">PGA</th>
+                          <th class="p-4 text-center">Immobiliers</th>
+                          <th class="p-4 text-center">Produits</th>
                           <th class="p-4 text-right">Actions</th>
                         </tr>
                       </thead>
@@ -139,8 +141,30 @@
                             <span v-else
                               class="text-[10px] font-black text-slate-300 uppercase tracking-wider">-</span>
                           </td>
+                          <td class="p-4 text-center">
+                            <div v-if="ps.immobiliers && ps.immobiliers.length > 0" class="flex flex-col items-center gap-1">
+                              <span class="text-[10px] font-black text-slate-600 dark:text-white font-poppins">{{ ps.immobiliers.length }} bien(s)</span>
+                              <span class="text-[8px] font-black text-slate-400 uppercase tracking-tight">{{ totalChargesPlan(ps).toLocaleString() }}$/mois</span>
+                            </div>
+                            <span v-else class="text-[9px] text-slate-300">-</span>
+                          </td>
+                          <td class="p-4 text-center">
+                            <div v-if="ps.produits && ps.produits.length > 0" class="flex flex-col items-center gap-1">
+                              <span class="text-[10px] font-black text-slate-600 dark:text-white font-poppins">{{ ps.produits.length }} art.</span>
+                              <span class="text-[8px] font-black text-slate-400 uppercase tracking-tight">{{ totalQteProduits(ps) }} unités</span>
+                            </div>
+                            <span v-else class="text-[9px] text-slate-300">-</span>
+                          </td>
                           <td class="p-4 text-right">
                             <div class="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-all">
+                              <button @click="ouvrirGestionProduits(ps)"
+                                class="p-2 text-slate-400 hover:text-emerald-500 transition-colors" title="Gérer Produits">
+                                <Package class="w-4 h-4" />
+                              </button>
+                              <button @click="ouvrirAjoutImmobilier(ps)"
+                                class="p-2 text-slate-400 hover:text-amber-500 transition-colors" title="Gérer Immobilier">
+                                <Warehouse class="w-4 h-4" />
+                              </button>
                               <button @click="openConfigPGA(ps)"
                                 class="p-2 text-slate-400 hover:text-amani-primary transition-colors" title="Config PGA">
                                 <Settings class="w-4 h-4" />
@@ -406,13 +430,297 @@
       </div>
     </template>
   </Modal>
+
+  <!-- Immobilier Modal -->
+  <Modal v-if="showImmobilierModal" @close="showImmobilierModal = false">
+    <template #body>
+      <div class="relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+        <div class="p-6 bg-slate-900 text-white flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center shadow-lg">
+              <Warehouse class="w-5 h-5" />
+            </div>
+            <div>
+              <h3 class="text-lg font-black font-poppins uppercase tracking-tight">Gestion des Immobiliers</h3>
+              <p class="text-[9px] text-white/40 font-black uppercase tracking-widest">Dépôts &bull; Véhicules &bull; Équipements</p>
+            </div>
+          </div>
+          <button @click="showImmobilierModal = false" class="p-3 hover:bg-white/10 rounded-xl transition-all">
+            <X class="w-6 h-6" />
+          </button>
+        </div>
+        <div class="p-8 overflow-y-auto custom-scrollbar space-y-8">
+          <div v-if="currentImmobilierPs && currentImmobilierPs.immobiliers && currentImmobilierPs.immobiliers.length > 0">
+            <div class="space-y-6">
+              <div v-for="(imm, idx) in currentImmobilierPs.immobiliers" :key="imm.id"
+                class="bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-700 p-6">
+                <div class="flex items-start justify-between mb-4">
+                  <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center" :class="imm.type === 'Dépôt' ? 'bg-amani-primary/10 text-amani-primary' : imm.type === 'Véhicule' ? 'bg-amber-100 text-amber-600' : 'bg-emerald-100 text-emerald-600'">
+                      <Warehouse v-if="iconeTypeImmobilier(imm.type) === 'Warehouse'" class="w-5 h-5" />
+                      <Truck v-else-if="iconeTypeImmobilier(imm.type) === 'Truck'" class="w-5 h-5" />
+                      <Wrench v-else-if="iconeTypeImmobilier(imm.type) === 'Wrench'" class="w-5 h-5" />
+                      <Fuel v-else-if="iconeTypeImmobilier(imm.type) === 'Fuel'" class="w-5 h-5" />
+                      <MapPin v-else class="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 class="text-sm font-black text-slate-800 dark:text-white font-poppins">{{ imm.nom }}</h4>
+                      <div class="flex items-center gap-3 text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">
+                        <span>{{ imm.type }}</span>
+                        <span v-if="imm.localisation" class="flex items-center gap-1"><MapPin class="w-3 h-3" /> {{ imm.localisation }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button @click="ouvrirEditImmobilier(currentImmobilierPs, idx)" class="p-2 text-slate-400 hover:text-amani-primary rounded-lg hover:bg-white dark:hover:bg-slate-700 transition-all">
+                      <Pencil class="w-4 h-4" />
+                    </button>
+                    <button @click="supprimerImmobilier(currentImmobilierPs, idx)" class="p-2 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-white dark:hover:bg-slate-700 transition-all">
+                      <Trash2 class="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div v-if="imm.charges && imm.charges.length > 0">
+                  <div class="overflow-x-auto rounded-lg border border-slate-100 dark:border-slate-700">
+                    <table class="w-full text-left">
+                      <thead>
+                        <tr class="text-[8px] font-black uppercase tracking-widest text-slate-400 bg-white dark:bg-slate-800 font-poppins">
+                          <th class="p-3">Type</th>
+                          <th class="p-3">Description</th>
+                          <th class="p-3 text-right">Montant / Mois</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                        <tr v-for="chg in imm.charges" :key="chg.id" class="text-[10px] font-black text-slate-600 dark:text-slate-300">
+                          <td class="p-3">{{ chg.type }}</td>
+                          <td class="p-3 text-slate-400 font-normal">{{ chg.description }}</td>
+                          <td class="p-3 text-right font-poppins">{{ chg.montantMensuel.toLocaleString() }}$</td>
+                        </tr>
+                      </tbody>
+                      <tfoot>
+                        <tr class="text-[11px] font-black bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-white font-poppins">
+                          <td colspan="2" class="p-3 text-right uppercase tracking-widest">Total / Mois</td>
+                          <td class="p-3 text-right">{{ totalChargesImmobilier(imm).toLocaleString() }}$</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+                <p v-else class="text-[9px] text-slate-400 italic mt-2">Aucune charge définie pour cet immobilier.</p>
+              </div>
+            </div>
+          </div>
+
+          <div v-else class="py-10 text-center opacity-30">
+            <Warehouse class="w-16 h-16 mx-auto mb-4" />
+            <p class="text-sm font-black uppercase tracking-widest">Aucun immobilier</p>
+            <p class="text-[9px] font-black text-slate-400 mt-2">Ajoutez des dépôts, véhicules ou équipements</p>
+          </div>
+
+          <div class="border-t border-slate-100 dark:border-slate-700 pt-6">
+            <div class="flex items-center justify-between mb-6">
+              <span class="text-[10px] font-black uppercase tracking-[0.3em] text-amber-500 font-poppins flex items-center gap-3">
+                <PlusCircle class="w-4 h-4" />
+                {{ editingImmobilierIdx !== null ? 'Modifier' : 'Nouvel' }} Immobilier
+              </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+              <div class="space-y-2">
+                <label class="text-[8px] font-black uppercase text-slate-400 ml-2 font-poppins">Nom</label>
+                <input v-model="formImmobilier.nom" placeholder="Ex: Dépôt Central"
+                  class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl text-xs font-black outline-none focus:border-amber-500 transition-all dark:text-white" />
+              </div>
+              <div class="space-y-2">
+                <label class="text-[8px] font-black uppercase text-slate-400 ml-2 font-poppins">Type</label>
+                <select v-model="formImmobilier.type"
+                  class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl text-xs font-black outline-none focus:border-amber-500 transition-all dark:text-white">
+                  <option v-for="t in typesImmobilier" :key="t" :value="t">{{ t }}</option>
+                </select>
+              </div>
+              <div class="space-y-2">
+                <label class="text-[8px] font-black uppercase text-slate-400 ml-2 font-poppins">Localisation</label>
+                <input v-model="formImmobilier.localisation" placeholder="Ex: Goma"
+                  class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl text-xs font-black outline-none focus:border-amber-500 transition-all dark:text-white" />
+              </div>
+            </div>
+
+            <div class="bg-slate-50 dark:bg-slate-800/30 rounded-xl p-4 border border-slate-100 dark:border-slate-700">
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-[9px] font-black uppercase tracking-widest text-slate-400 font-poppins">Charges ({{ formImmobilier.charges.length }})</span>
+              </div>
+
+              <div v-if="formImmobilier.charges.length > 0" class="space-y-2 mb-4">
+                <div v-for="(chg, ci) in formImmobilier.charges" :key="chg.id"
+                  class="flex items-center gap-3 bg-white dark:bg-slate-800 p-3 rounded-lg border border-slate-100 dark:border-slate-700">
+                  <span class="text-[10px] font-black text-slate-600 dark:text-white min-w-[100px]">{{ chg.type }}</span>
+                  <span class="text-[9px] text-slate-400 flex-1">{{ chg.description }}</span>
+                  <span class="text-[10px] font-black font-poppins text-slate-700 dark:text-white">{{ chg.montantMensuel.toLocaleString() }}$</span>
+                  <button @click="supprimerCharge(ci)" class="p-1 text-slate-300 hover:text-rose-500"><X class="w-3.5 h-3.5" /></button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <select v-model="formCharge.type"
+                  class="p-2.5 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-lg text-[9px] font-black outline-none focus:border-amber-500 dark:text-white">
+                  <option v-for="t in typesCharge" :key="t" :value="t">{{ t }}</option>
+                </select>
+                <input v-model="formCharge.description" placeholder="Description"
+                  class="flex-1 min-w-[150px] p-2.5 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-lg text-[9px] font-black outline-none focus:border-amber-500 dark:text-white" />
+                <input v-model.number="formCharge.montantMensuel" type="number" placeholder="Montant"
+                  class="w-24 p-2.5 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-lg text-[9px] font-black outline-none focus:border-amber-500 dark:text-white text-right" />
+                <button @click="ajouterCharge"
+                  class="p-2.5 bg-amber-500 text-white rounded-lg hover:scale-105 transition-all"><PlusCircle class="w-4 h-4" /></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="p-6 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-4">
+          <button @click="showImmobilierModal = false" class="px-8 py-4 text-[11px] font-black uppercase text-slate-400 hover:text-rose-500 transition-colors font-poppins">Fermer</button>
+          <button @click="ajouterImmobilier" :disabled="!formImmobilier.nom.trim()"
+            class="px-12 py-4 bg-amber-500 text-white rounded-xl font-black text-[11px] uppercase tracking-widest shadow-xl hover:scale-105 active:scale-95 transition-all disabled:opacity-20 font-poppins flex items-center gap-3">
+            <Check class="w-5 h-5" />
+            {{ editingImmobilierIdx !== null ? 'Enregistrer' : 'Ajouter' }}
+          </button>
+        </div>
+      </div>
+    </template>
+  </Modal>
+
+  <!-- Produits Modal -->
+  <Modal v-if="showProduitsModal" @close="showProduitsModal = false">
+    <template #body>
+      <div class="relative w-full max-w-5xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+        <div class="p-6 bg-slate-900 text-white flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <div class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center shadow-lg">
+              <Package class="w-5 h-5" />
+            </div>
+            <div>
+              <h3 class="text-lg font-black font-poppins uppercase tracking-tight">Produits à Commander</h3>
+              <p class="text-[9px] text-white/40 font-black uppercase tracking-widest">Référence &bull; Quantité &bull; Incoterm &bull; Détails</p>
+            </div>
+          </div>
+          <button @click="showProduitsModal = false" class="p-3 hover:bg-white/10 rounded-xl transition-all">
+            <X class="w-6 h-6" />
+          </button>
+        </div>
+
+        <div class="p-8 overflow-y-auto custom-scrollbar space-y-8">
+          <div v-if="currentProduitsPs && currentProduitsPs.produits && currentProduitsPs.produits.length > 0">
+            <div class="overflow-x-auto rounded-xl border border-slate-100 dark:border-slate-700">
+              <table class="w-full text-left">
+                <thead>
+                  <tr class="text-[9px] font-black uppercase tracking-widest text-slate-400 bg-slate-50 dark:bg-slate-950/50 font-poppins">
+                    <th class="p-4">Réf.</th>
+                    <th class="p-4">Désignation</th>
+                    <th class="p-4 text-right">Quantité</th>
+                    <th class="p-4 text-center">Incoterm</th>
+                    <th class="p-4">Détails</th>
+                    <th class="p-4 text-right w-24">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                  <tr v-for="(prod, idx) in currentProduitsPs.produits" :key="prod.id"
+                    class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors text-xs font-black text-slate-700 dark:text-slate-200">
+                    <td class="p-4 font-poppins">{{ prod.ref }}</td>
+                    <td class="p-4">{{ prod.designation }}</td>
+                    <td class="p-4 text-right font-poppins">{{ prod.quantite.toLocaleString() }}</td>
+                    <td class="p-4 text-center">
+                      <span class="px-2.5 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest"
+                        :class="prod.incoterm === 'FOB' ? 'bg-blue-100 text-blue-600' : 'bg-amber-100 text-amber-600'">{{ prod.incoterm }}</span>
+                    </td>
+                    <td class="p-4 text-slate-400 font-normal text-[10px]">{{ prod.details || '-' }}</td>
+                    <td class="p-4 text-right">
+                      <div class="flex items-center justify-end gap-1">
+                        <button @click="ouvrirEditProduit(idx)" class="p-1.5 text-slate-400 hover:text-amani-primary rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">
+                          <Pencil class="w-3.5 h-3.5" />
+                        </button>
+                        <button @click="supprimerProduit(idx)" class="p-1.5 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">
+                          <Trash2 class="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr class="text-[11px] font-black bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-white font-poppins">
+                    <td colspan="2" class="p-4 text-right uppercase tracking-widest">Total</td>
+                    <td class="p-4 text-right">{{ totalQteProduits(currentProduitsPs).toLocaleString() }}</td>
+                    <td colspan="3"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div v-else class="py-10 text-center opacity-30">
+            <Package class="w-16 h-16 mx-auto mb-4" />
+            <p class="text-sm font-black uppercase tracking-widest">Aucun produit</p>
+            <p class="text-[9px] font-black text-slate-400 mt-2">Ajoutez les produits à commander pour ce plan</p>
+          </div>
+
+          <!-- Add / Edit Product Form -->
+          <div class="border-t border-slate-100 dark:border-slate-700 pt-6">
+            <div class="flex items-center justify-between mb-6">
+              <span class="text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500 font-poppins flex items-center gap-3">
+                <PlusCircle class="w-4 h-4" />
+                {{ editingProduitIdx !== null ? 'Modifier' : 'Ajouter' }} un Produit
+              </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+              <div class="space-y-2">
+                <label class="text-[8px] font-black uppercase text-slate-400 ml-2 font-poppins">Référence</label>
+                <input v-model="formProduit.ref" placeholder="Ex: MP-001"
+                  class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl text-xs font-black outline-none focus:border-emerald-500 transition-all dark:text-white" />
+              </div>
+              <div class="space-y-2">
+                <label class="text-[8px] font-black uppercase text-slate-400 ml-2 font-poppins">Désignation</label>
+                <input v-model="formProduit.designation" placeholder="Ex: Ciment Portland"
+                  class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl text-xs font-black outline-none focus:border-emerald-500 transition-all dark:text-white" />
+              </div>
+              <div class="space-y-2">
+                <label class="text-[8px] font-black uppercase text-slate-400 ml-2 font-poppins">Quantité</label>
+                <input v-model.number="formProduit.quantite" type="number" placeholder="0"
+                  class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl text-xs font-black text-right outline-none focus:border-emerald-500 transition-all dark:text-white" />
+              </div>
+              <div class="space-y-2">
+                <label class="text-[8px] font-black uppercase text-slate-400 ml-2 font-poppins">Incoterm</label>
+                <select v-model="formProduit.incoterm"
+                  class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl text-xs font-black outline-none focus:border-emerald-500 transition-all dark:text-white appearance-none cursor-pointer">
+                  <option v-for="inc in incotermsList" :key="inc" :value="inc">{{ inc }}</option>
+                </select>
+              </div>
+              <div class="space-y-2">
+                <label class="text-[8px] font-black uppercase text-slate-400 ml-2 font-poppins">Détails</label>
+                <input v-model="formProduit.details" placeholder="Conditionnement, specs..."
+                  class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl text-xs font-black outline-none focus:border-emerald-500 transition-all dark:text-white" />
+              </div>
+            </div>
+            <div class="flex justify-end mt-6">
+              <button @click="ajouterProduit" :disabled="!formProduit.ref.trim()"
+                class="px-8 py-3.5 bg-emerald-500 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-xl hover:scale-105 active:scale-95 transition-all disabled:opacity-20 font-poppins flex items-center gap-3">
+                <Check class="w-4 h-4" />
+                {{ editingProduitIdx !== null ? 'Enregistrer' : 'Ajouter au Plan' }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+          <button @click="showProduitsModal = false" class="px-8 py-4 text-[11px] font-black uppercase text-slate-400 hover:text-rose-500 transition-colors font-poppins">Fermer</button>
+        </div>
+      </div>
+    </template>
+  </Modal>
 </template>
 
 <script setup lang="ts">
 import { ref, reactive, computed } from 'vue';
 import {
   Building2, PlusCircle, Pencil, Trash2, Users, Layers, Eye,
-  FileText, Flag, Settings, Package, X, Check, AlertTriangle
+  FileText, Flag, Settings, Package, X, Check, AlertTriangle,
+  Warehouse, Truck, Wrench, Fuel, DollarSign, MapPin
 } from 'lucide-vue-next';
 import Modal from '@/components/profile/Modal.vue';
 
@@ -444,6 +752,10 @@ const mockProjetsN3 = [
   { id: 'N3-003', nom: 'Mise en Place ERP Stock' }
 ];
 
+const typesImmobilier = ['Dépôt', 'Véhicule', 'Équipement de Manutention', 'Citernes', 'Quai de Chargement', 'Zone de Stockage'];
+const typesCharge = ['Maintenance', 'Déplacement', 'Carburant', 'Location', 'Assurance', 'Personnel', 'Énergie', 'Entretien'];
+const incotermsList = ['EXW', 'FCA', 'CPT', 'CIP', 'DAP', 'DDP', 'FOB', 'CIF'];
+
 const expandedId = ref<string | null>(null);
 
 function toggleExpand(id: string) {
@@ -470,6 +782,13 @@ const plansSecondaires = ref<Array<{
   id: string; principalId: string; nom: string; departementSecondaire: string;
   besoin: string; projetN3: string; deptsIntervenants: string[];
   pga: { leadTime: number; dureeProcessus: number; stockSecurite: number; prixAchatUnitaire: number; donneesPeriodiques: any[] };
+  immobiliers: Array<{
+    id: string; nom: string; type: string; localisation: string;
+    charges: Array<{ id: string; type: string; montantMensuel: number; description: string }>;
+  }>;
+  produits: Array<{
+    id: string; ref: string; designation: string; quantite: number; incoterm: string; details: string;
+  }>;
 }>>([
   {
     id: 'PS-001', principalId: 'PP-001', nom: 'PGA Production Secondaire',
@@ -480,7 +799,21 @@ const plansSecondaires = ref<Array<{
       donneesPeriodiques: Array.from({ length: 12 }, () => ({
         mvj: Math.floor(Math.random() * 500 + 100), reception: 0, jourCommande: 15, qteCommande: 0, chargesRates: {}
       }))
-    }
+    },
+    immobiliers: [
+      { id: 'IMM-001', nom: 'Dépôt Central Goma', type: 'Dépôt', localisation: 'Goma', charges: [
+        { id: 'CHG-001', type: 'Location', montantMensuel: 4500, description: 'Loyer mensuel entrepôt' },
+        { id: 'CHG-002', type: 'Énergie', montantMensuel: 1200, description: 'Électricité et eau' }
+      ]},
+      { id: 'IMM-002', nom: 'Camion Benne 15T', type: 'Véhicule', localisation: 'Goma - Bukavu', charges: [
+        { id: 'CHG-003', type: 'Carburant', montantMensuel: 3200, description: 'Carburant tournées mensuelles' },
+        { id: 'CHG-004', type: 'Maintenance', montantMensuel: 800, description: 'Entretien mécanique' }
+      ]}
+    ],
+    produits: [
+      { id: 'PRD-001', ref: 'CIM-P42.5', designation: 'Ciment Portland 42.5', quantite: 5000, incoterm: 'FOB', details: 'Sac de 50kg, palette de 40 sacs' },
+      { id: 'PRD-002', ref: 'FER-D12', designation: 'Fer à Béton D12', quantite: 2000, incoterm: 'CIF', details: 'Barres de 12m, lot de 100' }
+    ]
   }
 ]);
 
@@ -499,6 +832,13 @@ const formPrincipal = reactive({
 
 const formSecondaire = reactive({
   nom: '', departementSecondaire: '', besoin: '', projetN3: '', deptsIntervenants: [] as string[],
+  immobiliers: [] as Array<{
+    id: string; nom: string; type: string; localisation: string;
+    charges: Array<{ id: string; type: string; montantMensuel: number; description: string }>;
+  }>,
+  produits: [] as Array<{
+    id: string; ref: string; designation: string; quantite: number; incoterm: string; details: string;
+  }>,
   pga: {
     leadTime: 10, dureeProcessus: 3, stockSecurite: 5000, prixAchatUnitaire: 0,
     donneesPeriodiques: Array.from({ length: 12 }, () => ({
@@ -527,6 +867,7 @@ function resetPrincipalForm() {
 function resetSecondaireForm() {
   formSecondaire.nom = ''; formSecondaire.departementSecondaire = ''; formSecondaire.besoin = '';
   formSecondaire.projetN3 = ''; formSecondaire.deptsIntervenants = [];
+  formSecondaire.immobiliers = []; formSecondaire.produits = [];
   formSecondaire.pga = {
     leadTime: 10, dureeProcessus: 3, stockSecurite: 5000, prixAchatUnitaire: 0,
     donneesPeriodiques: Array.from({ length: 12 }, () => ({
@@ -585,6 +926,8 @@ function openEditSecondaire(ps: any) {
   formSecondaire.besoin = ps.besoin;
   formSecondaire.projetN3 = ps.projetN3;
   formSecondaire.deptsIntervenants = [...ps.deptsIntervenants];
+  formSecondaire.immobiliers = JSON.parse(JSON.stringify(ps.immobiliers || []));
+  formSecondaire.produits = JSON.parse(JSON.stringify(ps.produits || []));
   formSecondaire.pga = JSON.parse(JSON.stringify(ps.pga));
   showSecondaireModal.value = true;
 }
@@ -607,6 +950,8 @@ function openConfigPGA(ps: any) {
   formSecondaire.besoin = ps.besoin;
   formSecondaire.projetN3 = ps.projetN3;
   formSecondaire.deptsIntervenants = [...ps.deptsIntervenants];
+  formSecondaire.immobiliers = JSON.parse(JSON.stringify(ps.immobiliers || []));
+  formSecondaire.produits = JSON.parse(JSON.stringify(ps.produits || []));
   formSecondaire.pga = JSON.parse(JSON.stringify(ps.pga));
   showSecondaireModal.value = true;
 }
@@ -632,6 +977,148 @@ function executeDelete() {
   showDeleteModal.value = false;
   deletingItem.value = null;
   deletingType.value = null;
+}
+
+const showImmobilierModal = ref(false);
+const editingImmobilierIdx = ref<number | null>(null);
+const currentImmobilierPs = ref<any>(null);
+
+const formImmobilier = reactive({
+  nom: '', type: typesImmobilier[0], localisation: '',
+  charges: [] as Array<{ id: string; type: string; montantMensuel: number; description: string }>
+});
+
+const formCharge = reactive({
+  type: typesCharge[0], montantMensuel: 0, description: ''
+});
+
+function ouvrirAjoutImmobilier(ps: any) {
+  currentImmobilierPs.value = ps;
+  editingImmobilierIdx.value = null;
+  formImmobilier.nom = ''; formImmobilier.type = typesImmobilier[0];
+  formImmobilier.localisation = ''; formImmobilier.charges = [];
+  formCharge.type = typesCharge[0]; formCharge.montantMensuel = 0; formCharge.description = '';
+  showImmobilierModal.value = true;
+}
+
+function ouvrirEditImmobilier(ps: any, idx: number) {
+  currentImmobilierPs.value = ps;
+  editingImmobilierIdx.value = idx;
+  const imm = ps.immobiliers[idx];
+  formImmobilier.nom = imm.nom;
+  formImmobilier.type = imm.type;
+  formImmobilier.localisation = imm.localisation;
+  formImmobilier.charges = JSON.parse(JSON.stringify(imm.charges));
+  showImmobilierModal.value = true;
+}
+
+function ajouterImmobilier() {
+  if (!formImmobilier.nom.trim() || !currentImmobilierPs.value) return;
+  const imm = {
+    id: `IMM-${Date.now()}`, nom: formImmobilier.nom,
+    type: formImmobilier.type, localisation: formImmobilier.localisation,
+    charges: JSON.parse(JSON.stringify(formImmobilier.charges))
+  };
+  if (editingImmobilierIdx.value !== null) {
+    currentImmobilierPs.value.immobiliers[editingImmobilierIdx.value] = imm;
+  } else {
+    if (!currentImmobilierPs.value.immobiliers) currentImmobilierPs.value.immobiliers = [];
+    currentImmobilierPs.value.immobiliers.push(imm);
+  }
+  showImmobilierModal.value = false;
+}
+
+function supprimerImmobilier(ps: any, idx: number) {
+  ps.immobiliers.splice(idx, 1);
+}
+
+function ajouterCharge() {
+  if (!formCharge.type.trim()) return;
+  formImmobilier.charges.push({
+    id: `CHG-${Date.now()}`,
+    type: formCharge.type,
+    montantMensuel: formCharge.montantMensuel,
+    description: formCharge.description
+  });
+  formCharge.type = typesCharge[0];
+  formCharge.montantMensuel = 0;
+  formCharge.description = '';
+}
+
+function supprimerCharge(idx: number) {
+  formImmobilier.charges.splice(idx, 1);
+}
+
+function totalChargesImmobilier(imm: any) {
+  return imm.charges.reduce((sum: number, c: any) => sum + (c.montantMensuel || 0), 0);
+}
+
+function totalChargesPlan(ps: any) {
+  if (!ps.immobiliers) return 0;
+  return ps.immobiliers.reduce((sum: number, imm: any) => sum + totalChargesImmobilier(imm), 0);
+}
+
+const showProduitsModal = ref(false);
+const currentProduitsPs = ref<any>(null);
+const editingProduitIdx = ref<number | null>(null);
+
+const formProduit = reactive({
+  ref: '', designation: '', quantite: 0, incoterm: 'FOB', details: ''
+});
+
+function ouvrirGestionProduits(ps: any) {
+  currentProduitsPs.value = ps;
+  showProduitsModal.value = true;
+}
+
+function ouvrirAjoutProduit() {
+  editingProduitIdx.value = null;
+  formProduit.ref = ''; formProduit.designation = '';
+  formProduit.quantite = 0; formProduit.incoterm = 'FOB'; formProduit.details = '';
+}
+
+function ouvrirEditProduit(idx: number) {
+  editingProduitIdx.value = idx;
+  const p = currentProduitsPs.value.produits[idx];
+  formProduit.ref = p.ref; formProduit.designation = p.designation;
+  formProduit.quantite = p.quantite; formProduit.incoterm = p.incoterm; formProduit.details = p.details;
+}
+
+function ajouterProduit() {
+  if (!formProduit.ref.trim() || !currentProduitsPs.value) return;
+  const prod = {
+    id: `PRD-${Date.now()}`,
+    ref: formProduit.ref,
+    designation: formProduit.designation,
+    quantite: formProduit.quantite,
+    incoterm: formProduit.incoterm,
+    details: formProduit.details
+  };
+  if (editingProduitIdx.value !== null) {
+    currentProduitsPs.value.produits[editingProduitIdx.value] = prod;
+  } else {
+    if (!currentProduitsPs.value.produits) currentProduitsPs.value.produits = [];
+    currentProduitsPs.value.produits.push(prod);
+  }
+  ouvrirAjoutProduit();
+}
+
+function supprimerProduit(idx: number) {
+  if (!currentProduitsPs.value) return;
+  currentProduitsPs.value.produits.splice(idx, 1);
+}
+
+function totalQteProduits(ps: any) {
+  if (!ps.produits) return 0;
+  return ps.produits.reduce((sum: number, p: any) => sum + (p.quantite || 0), 0);
+}
+
+function iconeTypeImmobilier(type: string) {
+  const map: Record<string, string> = {
+    'Dépôt': 'Warehouse', 'Véhicule': 'Truck', 'Équipement de Manutention': 'Wrench',
+    'Citernes': 'Fuel', 'Quai de Chargement': 'MapPin', 'Zone de Stockage': 'MapPin'
+  };
+  return map[type] || 'Building2';
 }
 
 function calculsMRP(ps: any) {

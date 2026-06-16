@@ -124,7 +124,7 @@
     <!-- Document Edit Modal -->
     <Modal v-if="currentDocEdit !== null" @close="currentDocEdit = null">
       <template #body>
-        <div class="w-full max-w-4xl bg-white dark:bg-gray-900 rounded-2xl shadow-2xl max-h-screen overflow-y-auto m-4">
+        <div class="w-full max-w-4xl bg-white dark:bg-gray-900 rounded-2xl shadow-2xl">
           <div class="sticky top-0 z-10 flex items-center justify-between p-6 bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
             <div v-if="currentEditDoc" class="flex items-center gap-3">
               <span class="text-[9px] font-black uppercase tracking-widest" :class="couleurEtape(currentEditDoc.etapeIndex, 'text')">{{ etapes[currentEditDoc.etapeIndex].label }}</span>

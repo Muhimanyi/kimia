@@ -34,15 +34,13 @@
             <div class="flex-1 overflow-y-auto custom-scrollbar relative">
                 <div class="absolute inset-0 bg-gradient-to-br from-amani-primary/[0.02] to-transparent pointer-events-none"></div>
                 
-                <Transition mode="out-in" 
-                    enter-active-class="transition duration-500 ease-out"
-                    enter-from-class="opacity-0 translate-y-8" 
-                    enter-to-class="opacity-100 translate-y-0"
-                    leave-active-class="transition duration-300 ease-in" 
-                    leave-from-class="opacity-100 translate-y-0"
-                    leave-to-class="opacity-0 -translate-y-8">
-                    <component :is="views[currentView]" class="animate-in fade-in duration-700" />
-                </Transition>
+                    <Dashboard v-if="currentView === 'dashboard'" />
+                    <Nomenclature v-else-if="currentView === 'Nomenclature'" />
+                    <OrdreFabrication v-else-if="currentView === 'OrdreFabrication'" />
+                    <ProductionExecution v-else-if="currentView === 'ProductionExecution'" />
+                    <StockDeProduction v-else-if="currentView === 'StockDeProduction'" />
+                    <PlanProduction v-else-if="currentView === 'PlanProduction'" />
+                    <Besoins v-else-if="currentView === 'Besoins'" />
             </div>
         </div>
     </AdminLayout>
@@ -78,16 +76,6 @@ const menuConfig = {
     Besoins: { label: 'Besoins', icon: ShoppingCart }
 }
 
-// Mapping technique des vues
-const views = {
-    dashboard: Dashboard,
-    Nomenclature: Nomenclature,
-    OrdreFabrication: OrdreFabrication,
-    ProductionExecution: ProductionExecution,
-    StockDeProduction: StockDeProduction,
-    PlanProduction: PlanProduction,
-    Besoins: Besoins
-}
 </script>
 
 <style scoped>

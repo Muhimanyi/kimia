@@ -1,109 +1,115 @@
 <template>
   <div class="p-8 space-y-10 text-slate-800 dark:text-slate-200 font-inter max-w-[1600px] mx-auto animate-in fade-in duration-700">
-    
-    <!-- Header Section -->
     <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
       <div class="space-y-3">
         <h1 class="text-4xl font-black text-amani-primary dark:text-white tracking-tighter font-poppins uppercase">
           Stock <span class="text-amani-accent">Approvisionnement</span>
         </h1>
         <p class="text-[10px] text-slate-400 font-black uppercase tracking-[0.4em] flex items-center gap-3">
-           <Truck class="w-5 h-5 text-amani-accent" />
-           Suivi des Commandes & Flux Entrants
+          <Truck class="w-5 h-5 text-amani-accent" />
+          Produits en Transit &bull; Transferts &bull; Documents
         </p>
       </div>
 
       <div class="flex flex-wrap gap-4 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md p-3 rounded-xl border border-white dark:border-slate-800 shadow-2xl">
-        <div class="relative group min-w-[300px]">
-          <Search class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-amani-primary opacity-30 group-focus-within:opacity-100 transition-opacity" />
-          <input v-model="searchCommand" type="text" placeholder="Réf. Commande ou Fournisseur..."
+        <div class="relative group min-w-[250px]">
+          <Search class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-amani-primary opacity-30 group-focus-within:opacity-100 transition-opacity" />
+          <input v-model="searchQuery" type="text" placeholder="BC, Fournisseur, Article..."
             class="w-full pl-12 pr-6 py-4 bg-white dark:bg-slate-800 border-none rounded-xl text-xs font-black uppercase tracking-widest outline-none focus:ring-4 focus:ring-amani-primary/10 transition-all dark:text-white placeholder:opacity-20" />
         </div>
-        
-        <div class="relative group">
-          <select v-model="filterStatus"
-            class="appearance-none pl-10 pr-12 py-4 bg-white dark:bg-slate-800 border-none rounded-xl text-[10px] font-black uppercase tracking-widest outline-none focus:ring-4 focus:ring-amani-primary/10 transition-all cursor-pointer dark:text-white">
-            <option value="">Tous les Statuts</option>
-            <option value="EN_COURS">En Cours</option>
-            <option value="EN_RETARD">En Retard</option>
-            <option value="PARTIEL">Partiellement Livré</option>
-          </select>
-          <Filter class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-amani-primary opacity-40" />
-          <ChevronDown class="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-300 pointer-events-none" />
-        </div>
+        <select v-model="filterStatut"
+          class="appearance-none px-6 py-4 bg-white dark:bg-slate-800 border-none rounded-xl text-[9px] font-black uppercase tracking-widest outline-none focus:ring-4 focus:ring-amani-primary/10 transition-all cursor-pointer dark:text-white">
+          <option value="">Tous statuts</option>
+          <option value="en_transit">En Transit</option>
+          <option value="arrive">Arrivé</option>
+          <option value="transfert">En Transfert</option>
+        </select>
+        <button @click="openTransfertModal" class="bg-amber-500 text-white font-black px-6 py-4 rounded-xl hover:scale-105 active:scale-95 transition-all text-[9px] uppercase tracking-widest flex items-center gap-2 font-poppins">
+          <ArrowRightLeft class="w-4 h-4" />
+          Transfert
+        </button>
+        <button @click="openDocumentModal" class="bg-emerald-500 text-white font-black px-6 py-4 rounded-xl hover:scale-105 active:scale-95 transition-all text-[9px] uppercase tracking-widest flex items-center gap-2 font-poppins">
+          <FileText class="w-4 h-4" />
+          Document
+        </button>
       </div>
     </div>
 
-    <!-- Table Section -->
-    <div class="bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl rounded-xl shadow-3xl border border-white dark:border-slate-800 overflow-hidden group">
+    <!-- Table grouped by BC -->
+    <div class="bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl rounded-xl shadow-2xl border border-white dark:border-slate-800 overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+        <table class="w-full text-left">
           <thead>
-            <tr class="bg-slate-50/50 dark:bg-slate-800/50 font-poppins border-b border-slate-100 dark:border-slate-800">
-              <th class="py-8 px-8 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Réf. Commande</th>
-              <th class="py-8 px-8 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Fournisseur</th>
-              <th class="py-8 px-8 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Désignation</th>
-              <th class="py-8 px-8 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] text-center">Engagement</th>
-              <th class="py-8 px-8 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] text-center">Réception</th>
-              <th class="py-8 px-8 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] text-center">Appro. Restant</th>
-              <th class="py-8 px-8 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">DLP Prévue</th>
-              <th class="py-8 px-8 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em]">Statut</th>
-              <th class="py-8 px-8 text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] text-right">Actions</th>
+            <tr class="text-[9px] font-black uppercase tracking-widest text-slate-400 bg-slate-50 dark:bg-slate-950/50 font-poppins">
+              <th class="p-4 w-12"></th>
+              <th class="p-4">Bon de Commande</th>
+              <th class="p-4">Fournisseur</th>
+              <th class="p-4">Type</th>
+              <th class="p-4">Article</th>
+              <th class="p-4 text-center">Qté</th>
+              <th class="p-4">Origine</th>
+              <th class="p-4">Destination</th>
+              <th class="p-4">ETA</th>
+              <th class="p-4 text-center">Statut</th>
+              <th class="p-4 text-right w-32">Actions</th>
             </tr>
           </thead>
-          <tbody class="font-black text-xs text-slate-700 dark:text-slate-300">
-            <tr v-for="order in filteredOrders" :key="order.reference"
-              class="border-b border-slate-50 dark:border-slate-800 hover:bg-amani-primary/[0.03] transition-all duration-300 group/row">
-              
-              <td class="py-6 px-8">
-                <span class="text-amani-primary dark:text-white font-poppins tracking-tighter">{{ order.reference }}</span>
-              </td>
-              <td class="py-6 px-8 uppercase text-[10px] tracking-widest text-slate-500">{{ order.fournisseur }}</td>
-              <td class="py-6 px-8">
-                <div class="flex items-center gap-3">
-                  <div class="w-8 h-8 bg-slate-100 dark:bg-slate-800 rounded-lg flex items-center justify-center">
-                    <Package class="w-4 h-4 text-amani-primary" />
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+            <template v-for="(bc, bcIdx) in filteredBCs" :key="bc.reference">
+              <!-- BC Header Row -->
+              <tr class="bg-slate-50/50 dark:bg-slate-800/30 hover:bg-slate-100/50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer" @click="bc.open = !bc.open">
+                <td class="p-4 text-center">
+                  <ChevronDown class="w-4 h-4 mx-auto text-slate-400 transition-transform" :class="bc.open ? 'rotate-0' : '-rotate-90'" />
+                </td>
+                <td class="p-4">
+                  <span class="text-xs font-black text-amani-primary font-poppins">{{ bc.reference }}</span>
+                </td>
+                <td class="p-4">
+                  <span class="text-[10px] font-black text-slate-600 dark:text-slate-300">{{ bc.fournisseur }}</span>
+                </td>
+                <td class="p-4">
+                  <span class="px-2.5 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest" :class="couleurType(bc.type)">{{ bc.type }}</span>
+                </td>
+                <td class="p-4">
+                  <span class="text-[10px] font-black text-slate-500">{{ bc.articles.length }} article{{ bc.articles.length > 1 ? 's' : '' }}</span>
+                </td>
+                <td class="p-4 text-center text-xs font-black text-slate-700 dark:text-white font-poppins">{{ totalQte(bc.articles) }}</td>
+                <td class="p-4 text-[10px] font-black text-slate-500">{{ bc.origine }}</td>
+                <td class="p-4 text-[10px] font-black text-slate-500">{{ bc.destination }}</td>
+                <td class="p-4 text-[10px] font-black" :class="estEnRetard(bc.eta) ? 'text-rose-500' : 'text-slate-500'">{{ bc.eta }}</td>
+                <td class="p-4 text-center">
+                  <span class="px-2.5 py-1 rounded-lg text-[8px] font-black uppercase tracking-widest" :class="couleurStatut(bc.statut)">{{ bc.statut }}</span>
+                </td>
+                <td class="p-4 text-right">
+                  <div class="flex items-center justify-end gap-1">
+                    <button @click.stop="ouvrirDetailBC(bc)" class="p-2 text-slate-400 hover:text-amani-primary rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700" title="Détails"><Eye class="w-3.5 h-3.5" /></button>
                   </div>
-                  <span>{{ order.article_nom }}</span>
-                </div>
-              </td>
-              <td class="py-6 px-8 text-center">{{ order.quantite_commandee }} <span class="text-[9px] opacity-40">{{ order.unite }}</span></td>
-              <td class="py-6 px-8 text-center text-emerald-500">{{ order.quantite_recue }} <span class="text-[9px] opacity-40">{{ order.unite }}</span></td>
-              
-              <td class="py-6 px-8 text-center">
-                <div :class="getRemainingQuantityClass(order.quantite_restante)" 
-                  class="px-4 py-2 rounded-xl border-2 border-transparent font-poppins text-lg group-hover/row:border-current transition-all">
-                  {{ order.quantite_restante }} <span class="text-[9px] opacity-50">{{ order.unite }}</span>
-                </div>
-              </td>
-
-              <td class="py-6 px-8">
-                <div class="flex items-center gap-2 text-[10px] uppercase">
-                  <Calendar class="w-3 h-3 text-slate-400" />
-                  {{ order.dlp_prevue }}
-                </div>
-              </td>
-              
-              <td class="py-6 px-8">
-                <span :class="getStatusBadge(order.statut)" class="px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest border shadow-sm">
-                  {{ getStatusLabel(order.statut) }}
-                </span>
-              </td>
-              
-              <td class="py-6 px-8 text-right">
-                <button v-if="order.quantite_restante > 0"
-                  @click="openReceptionModal(order)"
-                  class="bg-amani-primary text-white p-3 rounded-xl hover:scale-110 active:scale-90 transition-all shadow-xl shadow-amani-primary/20 flex items-center justify-center ml-auto group/btn overflow-hidden relative">
-                  <div class="absolute inset-0 bg-white/20 translate-y-full group-hover/btn:translate-y-0 transition-transform"></div>
-                  <BoxSelect class="w-5 h-5 relative z-10" />
-                </button>
-              </td>
-            </tr>
-            <tr v-if="filteredOrders.length === 0">
-              <td colspan="9" class="py-32 text-center">
+                </td>
+              </tr>
+              <!-- Sub-rows (articles) -->
+              <tr v-if="bc.open" v-for="art in bc.articles" :key="art.id" class="bg-white dark:bg-slate-900/50">
+                <td colspan="2" class="p-4"></td>
+                <td class="p-4 text-[10px] font-black text-slate-500">{{ art.ref }}</td>
+                <td class="p-4 text-[10px] text-slate-400">{{ art.designation }}</td>
+                <td class="p-4 text-center text-xs font-black text-slate-700 dark:text-white font-poppins">{{ art.qte }}</td>
+                <td class="p-4 text-[10px] font-black text-slate-500" colspan="2">{{ art.origine || bc.origine }}</td>
+                <td class="p-4 text-[10px] font-black text-slate-500">{{ art.destination || bc.destination }}</td>
+                <td class="p-4 text-[10px] font-black">{{ art.eta || bc.eta }}</td>
+                <td class="p-4 text-center">
+                  <span class="px-2 py-0.5 rounded-lg text-[7px] font-black" :class="art.arrive ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600'">{{ art.arrive ? 'Arrivé' : 'En transit' }}</span>
+                </td>
+                <td class="p-4 text-right">
+                  <div class="flex items-center justify-end gap-1">
+                    <button v-if="!art.arrive" @click.stop="marquerArrive(bc, art)" class="p-1.5 text-slate-400 hover:text-emerald-500" title="Marquer arrivé"><Check class="w-3.5 h-3.5" /></button>
+                  </div>
+                </td>
+              </tr>
+            </template>
+            <tr v-if="filteredBCs.length === 0">
+              <td colspan="11" class="py-32 text-center">
                 <div class="flex flex-col items-center gap-4 opacity-20">
-                  <Inbox class="w-20 h-20" />
-                  <p class="text-sm font-black uppercase tracking-[0.5em]">Aucune commande active</p>
+                  <Package class="w-20 h-20" />
+                  <p class="text-sm font-black uppercase tracking-[0.5em]">Aucun stock en transit</p>
                 </div>
               </td>
             </tr>
@@ -111,192 +117,407 @@
         </table>
       </div>
     </div>
-    
-    <!-- Modal de Réception -->
-    <Transition name="fade">
-      <div v-if="showReceptionModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-2xl z-[100] flex items-center justify-center p-6">
-        <div class="relative w-full max-w-2xl bg-white dark:bg-slate-900 rounded-xl shadow-3xl p-12 border border-white dark:border-slate-800 animate-in zoom-in-95 duration-300 font-inter">
-          <div class="flex justify-between items-start mb-10">
-            <div class="space-y-2">
-              <span class="text-[10px] font-black uppercase text-amani-accent tracking-widest font-poppins">Bon de Réception (BR)</span>
-              <h3 class="text-4xl font-black text-amani-primary dark:text-white tracking-tighter font-poppins uppercase">
-                Enregistrer la <span class="text-amani-accent">Livraison</span>
-              </h3>
-            </div>
-            <button @click="closeReceptionModal" class="p-4 hover:bg-rose-50 text-slate-400 hover:text-rose-500 rounded-xl transition-all">
-              <X class="w-8 h-8" />
-            </button>
-          </div>
 
-          <div class="p-8 bg-slate-50 dark:bg-slate-800 rounded-xl border-2 border-dashed border-slate-100 dark:border-slate-700 mb-10">
-            <div class="flex items-center justify-between mb-6">
-              <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Détails Commande</span>
-              <span class="px-4 py-1.5 bg-amani-primary text-white text-[10px] font-black rounded-xl font-poppins">{{ currentReception.reference }}</span>
-            </div>
-            <p class="text-xl font-black text-slate-800 dark:text-white font-poppins">"{{ currentReception.article_nom }}"</p>
-            <div class="mt-4 flex items-center gap-6">
-               <div class="text-[11px] font-black uppercase text-slate-500">Stock attendu : <span class="text-amani-primary">{{ currentReception.quantite_restante }} {{ currentReception.unite }}</span></div>
-            </div>
-          </div>
-          
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div class="space-y-3">
-              <label class="text-[10px] font-black uppercase text-slate-400 ml-4 font-poppins">Quantité Livrée Réelle</label>
-              <div class="relative">
-                <input v-model.number="receptionForm.quantite_livree" type="number" min="1" :max="currentReception.quantite_restante"
-                  class="w-full p-5 bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-xl font-black text-sm outline-none focus:border-amani-primary transition-all dark:text-white" />
-                <div class="absolute right-5 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400 uppercase">{{ currentReception.unite }}</div>
-              </div>
-              <p class="text-[9px] text-rose-500 font-black uppercase ml-4" v-if="receptionForm.quantite_livree > currentReception.quantite_restante">
-                Attention : dépassement du restant !
-              </p>
-            </div>
-
-            <div class="space-y-3">
-              <label class="text-[10px] font-black uppercase text-slate-400 ml-4 font-poppins">Référence BR / Facture</label>
-              <input v-model="receptionForm.ref_br" type="text" placeholder="Ex: BR-2026-001"
-                class="w-full p-5 bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-xl font-black text-sm outline-none focus:border-amani-primary transition-all dark:text-white uppercase" />
-            </div>
-            
-            <div class="md:col-span-2 space-y-3">
-              <label class="text-[10px] font-black uppercase text-slate-400 ml-4 font-poppins">Emplacement de Stockage Cible</label>
-              <div class="relative">
-                <input v-model="receptionForm.emplacement" type="text" placeholder="Dépôt principal / Rack / Bin..."
-                  class="w-full p-5 bg-slate-50 dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-xl font-black text-sm outline-none focus:border-amani-primary transition-all dark:text-white uppercase pl-12" />
-                <MapPin class="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-amani-primary" />
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-12 flex justify-end gap-6 pt-10 border-t border-slate-50 dark:border-slate-800">
-            <button @click="closeReceptionModal"
-              class="px-8 py-5 text-[11px] font-black uppercase text-slate-400 hover:text-rose-500 transition-colors font-poppins">Annuler</button>
-            <button @click="confirmReception"
-              :disabled="!isReceptionValid"
-              class="px-16 py-5 rounded-xl bg-amani-primary text-white font-black text-[11px] uppercase tracking-widest shadow-3xl shadow-amani-primary/40 hover:scale-105 active:scale-95 transition-all disabled:opacity-30 font-poppins flex items-center gap-4">
-              <Check class="w-5 h-5" />
-              Valider la Réception
-            </button>
-          </div>
+    <!-- Récapitulatif -->
+    <div class="flex flex-wrap gap-6">
+      <div v-for="s in stats" :key="s.label" class="flex items-center gap-4 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md px-6 py-4 rounded-xl border border-white dark:border-slate-800 shadow-xl">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center" :class="s.color">
+          <component :is="s.icon" class="w-5 h-5" />
+        </div>
+        <div>
+          <span class="text-xs font-black text-slate-700 dark:text-white font-poppins block">{{ s.value }}</span>
+          <span class="text-[8px] font-black text-slate-400 uppercase tracking-widest">{{ s.label }}</span>
         </div>
       </div>
-    </Transition>
+    </div>
 
+    <!-- Modal Détails BC -->
+    <Modal v-if="showDetailModal" @close="showDetailModal = false">
+      <template #body>
+        <div class="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-h-screen overflow-y-auto">
+          <div class="sticky top-0 z-10 flex items-center justify-between p-5 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <span class="text-[9px] font-black uppercase text-amani-accent tracking-widest font-poppins">Bon de Commande</span>
+              <h3 class="text-lg font-black text-amani-primary dark:text-white font-poppins">{{ detailBC.reference }}</h3>
+            </div>
+            <button @click="showDetailModal = false" class="p-2 text-slate-400 hover:text-rose-500 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700"><X class="w-5 h-5" /></button>
+          </div>
+          <div class="p-6 space-y-6">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+                <span class="text-[8px] font-black uppercase text-slate-400 block">Fournisseur</span>
+                <span class="text-xs font-black text-slate-700 dark:text-white font-poppins">{{ detailBC.fournisseur }}</span>
+              </div>
+              <div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+                <span class="text-[8px] font-black uppercase text-slate-400 block">Type</span>
+                <span class="text-xs font-black" :class="couleurType(detailBC.type)">{{ detailBC.type }}</span>
+              </div>
+              <div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+                <span class="text-[8px] font-black uppercase text-slate-400 block">Origine</span>
+                <span class="text-xs font-black text-slate-700 dark:text-white">{{ detailBC.origine }}</span>
+              </div>
+              <div class="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+                <span class="text-[8px] font-black uppercase text-slate-400 block">Destination</span>
+                <span class="text-xs font-black text-slate-700 dark:text-white">{{ detailBC.destination }}</span>
+              </div>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-100 dark:border-slate-700">
+              <table class="w-full text-left">
+                <thead>
+                  <tr class="text-[8px] font-black uppercase tracking-widest text-slate-400 bg-slate-50 dark:bg-slate-950/50 font-poppins">
+                    <th class="p-3">Réf.</th>
+                    <th class="p-3">Désignation</th>
+                    <th class="p-3 text-right">Qté</th>
+                    <th class="p-3">Origine</th>
+                    <th class="p-3">Destination</th>
+                    <th class="p-3">Statut</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                  <tr v-for="art in detailBC.articles" :key="art.id" class="text-xs font-black text-slate-700 dark:text-slate-200">
+                    <td class="p-3">{{ art.ref }}</td>
+                    <td class="p-3 text-slate-400 font-normal">{{ art.designation }}</td>
+                    <td class="p-3 text-right font-poppins">{{ art.qte }}</td>
+                    <td class="p-3 text-[10px]">{{ art.origine || detailBC.origine }}</td>
+                    <td class="p-3 text-[10px]">{{ art.destination || detailBC.destination }}</td>
+                    <td class="p-3">
+                      <span class="px-2 py-0.5 rounded-lg text-[7px] font-black" :class="art.arrive ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600'">{{ art.arrive ? 'Arrivé' : 'En transit' }}</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="flex justify-end gap-3">
+              <button @click="genererDocument('lv', detailBC)" class="px-5 py-3 bg-blue-500 text-white rounded-xl text-[9px] font-black uppercase tracking-widest hover:scale-105 transition-all flex items-center gap-2"><FileText class="w-4 h-4" /> LV</button>
+              <button @click="genererDocument('transbordement', detailBC)" class="px-5 py-3 bg-amber-500 text-white rounded-xl text-[9px] font-black uppercase tracking-widest hover:scale-105 transition-all flex items-center gap-2"><FileText class="w-4 h-4" /> Transbordement</button>
+              <button @click="genererDocument('livraison', detailBC)" class="px-5 py-3 bg-emerald-500 text-white rounded-xl text-[9px] font-black uppercase tracking-widest hover:scale-105 transition-all flex items-center gap-2"><FileText class="w-4 h-4" /> Livraison</button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </Modal>
+
+    <!-- Modal Transfert entre Immobiliers -->
+    <Modal v-if="showTransfertModal" @close="showTransfertModal = false">
+      <template #body>
+        <div class="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-h-screen overflow-y-auto">
+          <div class="sticky top-0 z-10 flex items-center justify-between p-5 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <span class="text-[9px] font-black uppercase text-amber-500 tracking-widest font-poppins">Transfert</span>
+              <h3 class="text-lg font-black text-amani-primary dark:text-white font-poppins">Transfert entre Immobiliers</h3>
+            </div>
+            <button @click="showTransfertModal = false" class="p-2 text-slate-400 hover:text-rose-500 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700"><X class="w-5 h-5" /></button>
+          </div>
+          <div class="p-6 space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <label class="text-[8px] font-black uppercase text-slate-400 ml-2 font-poppins">Origine</label>
+                <select v-model="transfertForm.origine"
+                  class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl text-xs font-black outline-none focus:border-amber-500 transition-all dark:text-white">
+                  <option value="">Sélectionner...</option>
+                  <option v-for="imm in immobiliers" :key="imm.id" :value="imm.nom">{{ imm.nom }} ({{ imm.type }})</option>
+                </select>
+              </div>
+              <div class="space-y-2">
+                <label class="text-[8px] font-black uppercase text-slate-400 ml-2 font-poppins">Destination</label>
+                <select v-model="transfertForm.destination"
+                  class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl text-xs font-black outline-none focus:border-amber-500 transition-all dark:text-white">
+                  <option value="">Sélectionner...</option>
+                  <option v-for="imm in immobiliers" :key="imm.id" :value="imm.nom">{{ imm.nom }} ({{ imm.type }})</option>
+                </select>
+              </div>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-100 dark:border-slate-700">
+              <table class="w-full text-left">
+                <thead>
+                  <tr class="text-[8px] font-black uppercase tracking-widest text-slate-400 bg-slate-50 dark:bg-slate-950/50 font-poppins">
+                    <th class="p-3 w-10"><input type="checkbox" v-model="selectAllTransfert" @change="toggleSelectAll" /></th>
+                    <th class="p-3">BC</th>
+                    <th class="p-3">Article</th>
+                    <th class="p-3 text-right">Qté</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
+                  <tr v-for="art in articlesTransferables" :key="art.id" class="text-xs font-black text-slate-700 dark:text-slate-200">
+                    <td class="p-3"><input type="checkbox" v-model="art.selected" /></td>
+                    <td class="p-3 text-amani-primary font-poppins">{{ art.bcRef }}</td>
+                    <td class="p-3">{{ art.designation }}</td>
+                    <td class="p-3 text-right font-poppins">{{ art.qte }}</td>
+                  </tr>
+                  <tr v-if="articlesTransferables.length === 0">
+                    <td colspan="4" class="p-8 text-center text-[9px] text-slate-400">Aucun article en transit disponible</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="flex justify-end gap-4 pt-4 border-t border-slate-100 dark:border-slate-700">
+              <button @click="showTransfertModal = false" class="px-6 py-3 text-[10px] font-black uppercase text-slate-400 hover:text-rose-500 transition-colors font-poppins">Annuler</button>
+              <button @click="executerTransfert" :disabled="!transfertValide"
+                class="px-10 py-3 bg-amber-500 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-xl hover:scale-105 active:scale-95 transition-all disabled:opacity-20 font-poppins flex items-center gap-3">
+                <ArrowRightLeft class="w-4 h-4" />
+                Transférer
+              </button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </Modal>
+
+    <!-- Modal Génération Document -->
+    <Modal v-if="showDocumentModal" @close="showDocumentModal = false">
+      <template #body>
+        <div class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-h-screen overflow-y-auto">
+          <div class="sticky top-0 z-10 flex items-center justify-between p-5 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
+            <div>
+              <span class="text-[9px] font-black uppercase text-emerald-500 tracking-widest font-poppins">Document</span>
+              <h3 class="text-lg font-black text-amani-primary dark:text-white font-poppins">Générer un Document</h3>
+            </div>
+            <button @click="showDocumentModal = false" class="p-2 text-slate-400 hover:text-rose-500 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700"><X class="w-5 h-5" /></button>
+          </div>
+          <div class="p-6 space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <label class="text-[8px] font-black uppercase text-slate-400 ml-2 font-poppins">Type de Document</label>
+                <select v-model="docForm.type"
+                  class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl text-xs font-black outline-none focus:border-emerald-500 transition-all dark:text-white">
+                  <option value="lv">Lettre de Voiture (LV)</option>
+                  <option value="transbordement">Transbordement</option>
+                  <option value="livraison">Bon de Livraison</option>
+                  <option value="transfert">Bon de Transfert</option>
+                  <option value="dechargement">Bon de Déchargement</option>
+                </select>
+              </div>
+              <div class="space-y-2">
+                <label class="text-[8px] font-black uppercase text-slate-400 ml-2 font-poppins">Bon de Commande</label>
+                <select v-model="docForm.bcRef"
+                  class="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl text-xs font-black outline-none focus:border-emerald-500 transition-all dark:text-white">
+                  <option value="">Sélectionner...</option>
+                  <option v-for="bc in bonsCommande" :key="bc.reference" :value="bc.reference">{{ bc.reference }} — {{ bc.fournisseur }}</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex justify-end gap-4 pt-4 border-t border-slate-100 dark:border-slate-700">
+              <button @click="showDocumentModal = false" class="px-6 py-3 text-[10px] font-black uppercase text-slate-400 hover:text-rose-500 transition-colors font-poppins">Annuler</button>
+              <button @click="genererDocumentDepuisFormulaire" :disabled="!docForm.type || !docForm.bcRef"
+                class="px-10 py-3 bg-emerald-500 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-xl hover:scale-105 active:scale-95 transition-all disabled:opacity-20 font-poppins flex items-center gap-3">
+                <FileText class="w-4 h-4" />
+                Générer
+              </button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </Modal>
+
+    <!-- Preview Modal for generated documents -->
+    <DynamicDocPreview :isOpen="showPreview" :templateId="previewTemplateId" :documentData="previewData" @update:isOpen="showPreview = false" />
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
-import { 
-  Truck, 
-  Search, 
-  Filter, 
-  ChevronDown, 
-  Calendar, 
-  Package, 
-  BoxSelect, 
-  MapPin, 
-  X, 
-  Check, 
-  Inbox 
+import { ref, reactive, computed } from 'vue';
+import {
+  Truck, Search, Package, Eye, X, Check, FileText,
+  ArrowRightLeft, ChevronDown, MapPin
 } from 'lucide-vue-next';
+import Modal from '@/components/profile/Modal.vue';
+import DynamicDocPreview from '@/components/logistics/DynamicDocPreview.vue';
 
-const initialOrders = ref([
-    {
-        reference: 'CDE-F001', fournisseur: 'Alpha Fourniture', article_ref: 'MAT-001', article_nom: 'Matière X Granulée', unite: 'KG',
-        quantite_commandee: 5000, quantite_recue: 0, dlp_prevue: '2025-12-20', statut: 'EN_COURS',
-        quantite_restante: 5000,
-    },
-    {
-        reference: 'CDE-F002', fournisseur: 'Beta Composants', article_ref: 'COMP-62', article_nom: 'Vis M8 Acier', unite: 'Pièce',
-        quantite_commandee: 10000, quantite_recue: 4000, dlp_prevue: '2025-11-25', statut: 'EN_RETARD',
-        quantite_restante: 6000,
-    },
-    {
-        reference: 'CDE-F003', fournisseur: 'Gamma Emballage', article_ref: 'EMB-55', article_nom: 'Sacs 50kg', unite: 'Pièce',
-        quantite_commandee: 2000, quantite_recue: 2000, dlp_prevue: '2025-12-01', statut: 'COMPLET',
-        quantite_restante: 0,
-    },
+const immobiliers = [
+  { id: 'IMM-001', nom: 'Dépôt Central Goma', type: 'Dépôt' },
+  { id: 'IMM-002', nom: 'Entrepôt Bukavu', type: 'Dépôt' },
+  { id: 'IMM-003', nom: 'Zone de Transit Kisangani', type: 'Zone de Stockage' },
+  { id: 'IMM-004', nom: 'Quai de Déchargement Matadi', type: 'Quai de Chargement' },
+];
+
+const bonsCommande = ref([
+  {
+    reference: 'BC-2026-001', fournisseur: 'Alpha Fourniture SARL', type: 'Matière Première',
+    origine: 'Port de Matadi', destination: 'Dépôt Central Goma', eta: '2026-07-15',
+    statut: 'en_transit', open: false,
+    articles: [
+      { id: 'ART-001', ref: 'MP-001', designation: 'Ciment Portland 42.5', qte: 5000, arrive: false },
+      { id: 'ART-002', ref: 'MP-002', designation: 'Fer à Béton D12', qte: 2000, arrive: false },
+    ]
+  },
+  {
+    reference: 'BC-2026-002', fournisseur: 'Beta Composants S.A.', type: 'Marchandise',
+    origine: 'Port de Mombasa', destination: 'Entrepôt Bukavu', eta: '2026-07-28',
+    statut: 'en_transit', open: false,
+    articles: [
+      { id: 'ART-003', ref: 'MCH-001', designation: 'Panneaux Solaires 450W', qte: 500, arrive: false },
+      { id: 'ART-004', ref: 'MCH-002', designation: 'Groupes Électrogènes 250KVA', qte: 10, arrive: false, destination: 'Dépôt Central Goma' },
+    ]
+  },
+  {
+    reference: 'BC-2026-003', fournisseur: 'Gamma Emballage', type: 'Fourniture',
+    origine: 'Kinshasa', destination: 'Dépôt Central Goma', eta: '2026-06-30',
+    statut: 'arrive', open: false,
+    articles: [
+      { id: 'ART-005', ref: 'FRS-001', designation: 'Sacs Emballage 50kg', qte: 10000, arrive: true },
+      { id: 'ART-006', ref: 'FRS-002', designation: 'Film Étirable', qte: 500, arrive: true },
+    ]
+  },
+  {
+    reference: 'BC-2026-004', fournisseur: 'Delta Supply RDC', type: 'Matière Première',
+    origine: 'Lubumbashi', destination: 'Zone de Transit Kisangani', eta: '2026-08-10',
+    statut: 'en_transit', open: false,
+    articles: [
+      { id: 'ART-007', ref: 'MP-003', designation: 'Cuivre Cathode', qte: 1000, arrive: false },
+    ]
+  },
+  {
+    reference: 'BC-2026-005', fournisseur: 'Alpha Fourniture SARL', type: 'Services',
+    origine: 'Port de Dar Es Salaam', destination: 'Quai de Déchargement Matadi', eta: '2026-07-05',
+    statut: 'transfert', open: false,
+    articles: [
+      { id: 'ART-008', ref: 'SVC-001', designation: 'Conteneur 40\' Equipment', qte: 5, arrive: false, origine: 'Port de Dar Es Salaam', destination: 'Entrepôt Bukavu' },
+    ]
+  },
 ]);
 
-const searchCommand = ref('');
-const filterStatus = ref('');
-const showReceptionModal = ref(false);
-const currentReception = ref({});
-const receptionForm = ref({
-    quantite_livree: 1,
-    ref_br: '',
-    emplacement: '',
+const searchQuery = ref('');
+const filterStatut = ref('');
+const showDetailModal = ref(false);
+const showTransfertModal = ref(false);
+const showDocumentModal = ref(false);
+const showPreview = ref(false);
+const previewTemplateId = ref('');
+const previewData = ref(null);
+const selectAllTransfert = ref(false);
+const detailBC = ref({ reference: '', fournisseur: '', type: '', origine: '', destination: '', eta: '', articles: [] });
+
+const transfertForm = reactive({ origine: '', destination: '' });
+const docForm = reactive({ type: 'lv', bcRef: '' });
+
+const filteredBCs = computed(() => {
+  return bonsCommande.value.filter(bc => {
+    const q = searchQuery.value.toLowerCase();
+    const matchSearch = !q || bc.reference.toLowerCase().includes(q) || bc.fournisseur.toLowerCase().includes(q) || bc.articles.some(a => a.designation.toLowerCase().includes(q));
+    const matchStatut = !filterStatut.value || bc.statut === filterStatut.value;
+    return matchSearch && matchStatut;
+  });
 });
 
-const filteredOrders = computed(() => {
-    return initialOrders.value.filter(order => {
-        const matchesSearch = order.reference.toLowerCase().includes(searchCommand.value.toLowerCase()) ||
-                              order.fournisseur.toLowerCase().includes(searchCommand.value.toLowerCase());
-        const matchesStatus = !filterStatus.value || order.statut === filterStatus.value;
-        return matchesSearch && matchesStatus;
+const articlesTransferables = computed(() => {
+  const arts = [];
+  bonsCommande.value.forEach(bc => {
+    bc.articles.forEach(a => {
+      if (!a.arrive) arts.push({ ...a, bcRef: bc.reference, selected: false, origine: a.origine || bc.origine, destination: a.destination || bc.destination });
     });
+  });
+  return arts;
 });
 
-const isReceptionValid = computed(() => {
-    const f = receptionForm.value;
-    return f.quantite_livree > 0 && f.quantite_livree <= currentReception.value.quantite_restante && f.ref_br.trim() !== '' && f.emplacement.trim() !== '';
+const transfertValide = computed(() => {
+  return transfertForm.origine && transfertForm.destination && transfertForm.origine !== transfertForm.destination && articlesTransferables.value.some(a => a.selected);
 });
 
-function getStatusBadge(status) {
-    switch (status) {
-        case 'EN_COURS': return 'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-900/30';
-        case 'EN_RETARD': return 'bg-rose-50 text-rose-600 border-rose-100 dark:bg-rose-900/20 dark:text-rose-400 dark:border-rose-900/30';
-        case 'PARTIEL': return 'bg-amber-50 text-amber-600 border-amber-100 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-900/30';
-        case 'COMPLET': return 'bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-900/30';
-        default: return 'bg-slate-50 text-slate-600 border-slate-100';
+const stats = computed(() => {
+  const total = bonsCommande.value.reduce((s, bc) => s + totalQte(bc.articles), 0);
+  const enTransit = bonsCommande.value.filter(bc => bc.statut === 'en_transit').length;
+  const arrives = bonsCommande.value.filter(bc => bc.statut === 'arrive').length;
+  const transferts = bonsCommande.value.filter(bc => bc.statut === 'transfert').length;
+  return [
+    { label: 'Unités en Transit', value: total.toLocaleString(), icon: Package, color: 'bg-amber-100 text-amber-600' },
+    { label: 'BC en Transit', value: enTransit, icon: Truck, color: 'bg-blue-100 text-blue-600' },
+    { label: 'BC Arrivés', value: arrives, icon: Check, color: 'bg-emerald-100 text-emerald-600' },
+    { label: 'BC en Transfert', value: transferts, icon: ArrowRightLeft, color: 'bg-violet-100 text-violet-600' },
+  ];
+});
+
+function totalQte(articles) {
+  return articles.reduce((s, a) => s + (a.qte || 0), 0);
+}
+
+function estEnRetard(eta) {
+  return eta && new Date(eta) < new Date();
+}
+
+function couleurType(type) {
+  const map = {
+    'Matière Première': 'bg-blue-100 text-blue-600',
+    'Marchandise': 'bg-emerald-100 text-emerald-600',
+    'Fourniture': 'bg-amber-100 text-amber-600',
+    'Services': 'bg-violet-100 text-violet-600',
+  };
+  return map[type] || 'bg-slate-100 text-slate-600';
+}
+
+function couleurStatut(statut) {
+  const map = {
+    'en_transit': 'bg-amber-100 text-amber-600',
+    'arrive': 'bg-emerald-100 text-emerald-600',
+    'transfert': 'bg-violet-100 text-violet-600',
+  };
+  return map[statut] || 'bg-slate-100 text-slate-600';
+}
+
+function ouvrirDetailBC(bc) {
+  detailBC.value = { ...bc, articles: JSON.parse(JSON.stringify(bc.articles)) };
+  showDetailModal.value = true;
+}
+
+function marquerArrive(bc, art) {
+  art.arrive = true;
+  if (bc.articles.every(a => a.arrive)) bc.statut = 'arrive';
+}
+
+function openTransfertModal() {
+  transfertForm.origine = '';
+  transfertForm.destination = '';
+  selectAllTransfert.value = false;
+  showTransfertModal.value = true;
+}
+
+function toggleSelectAll() {
+  articlesTransferables.value.forEach(a => a.selected = selectAllTransfert.value);
+}
+
+function executerTransfert() {
+  const selected = articlesTransferables.value.filter(a => a.selected);
+  selected.forEach(art => {
+    const bc = bonsCommande.value.find(b => b.reference === art.bcRef);
+    if (bc) {
+      const target = bc.articles.find(a => a.id === art.id);
+      if (target) {
+        target.origine = transfertForm.destination;
+        target.destination = transfertForm.origine;
+      }
     }
+  });
+  showTransfertModal.value = false;
 }
 
-function getStatusLabel(status) {
-    switch (status) {
-        case 'EN_COURS': return 'En Cours';
-        case 'EN_RETARD': return 'En Retard';
-        case 'PARTIEL': return 'Partiel';
-        case 'COMPLET': return 'Complet';
-        default: return 'Inconnu';
+function openDocumentModal() {
+  docForm.type = 'lv';
+  docForm.bcRef = '';
+  showDocumentModal.value = true;
+}
+
+function genererDocument(type, bc) {
+  const data = {
+    reference: bc.reference,
+    fournisseur: bc.fournisseur,
+    date: new Date().toLocaleDateString('fr-FR'),
+    articles: bc.articles.map(a => ({ reference: a.ref, description: a.designation, quantite: a.qte, unite: 'Pcs' })),
+    rawData: {
+      origine: bc.origine,
+      destination: bc.destination,
+      eta: bc.eta,
+      type_document: type,
     }
+  };
+  previewData.value = data;
+  previewTemplateId.value = 'bon_commande';
+  showPreview.value = true;
+  showDetailModal.value = false;
+  showDocumentModal.value = false;
 }
 
-function getRemainingQuantityClass(qte) {
-    if (qte === 0) return 'text-emerald-500 bg-emerald-50 dark:bg-emerald-900/10 border-emerald-100';
-    if (qte > 0 && qte < 1000) return 'text-amber-500 bg-amber-50 dark:bg-amber-900/10 border-amber-100';
-    return 'text-amani-primary bg-amani-primary/5 border-amani-primary/10 dark:text-white';
-}
-
-function openReceptionModal(order) {
-    currentReception.value = order;
-    receptionForm.value = {
-        quantite_livree: order.quantite_restante,
-        ref_br: '',
-        emplacement: order.article_ref === 'MAT-001' ? 'AILE 1 / BIN 3' : '',
-    };
-    showReceptionModal.value = true;
-}
-
-function closeReceptionModal() {
-    showReceptionModal.value = false;
-    currentReception.value = {};
-}
-
-function confirmReception() {
-    const qte_livree = receptionForm.value.quantite_livree;
-    const order = initialOrders.value.find(o => o.reference === currentReception.value.reference);
-    if (!order) return;
-    order.quantite_recue += qte_livree;
-    order.quantite_restante -= qte_livree;
-    if (order.quantite_restante === 0) order.statut = 'COMPLET';
-    else if (order.quantite_recue > 0) order.statut = 'PARTIEL';
-    closeReceptionModal();
+function genererDocumentDepuisFormulaire() {
+  const bc = bonsCommande.value.find(b => b.reference === docForm.bcRef);
+  if (!bc) return;
+  genererDocument(docForm.type, bc);
 }
 </script>
-
-<style scoped>
-.fade-enter-active, .fade-leave-active { transition: opacity 0.4s ease; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
-</style>

@@ -21,40 +21,29 @@
         </div>
 
         <!-- Dynamic Content Area -->
-        <div class="p-6 min-h-[calc(100vh-100px)] animate-in fade-in duration-300 ease-out">
-            <Transition mode="out-in" 
-                enter-active-class="transition duration-300 ease-out" 
-                enter-from-class="translate-y-4 opacity-0" 
-                enter-to-class="translate-y-0 opacity-100"
-                leave-active-class="transition duration-200 ease-in" 
-                leave-from-class="opacity-100" 
-                leave-to-class="opacity-0">
-                <component v-if="views[currentView]" :is="views[currentView]" />
-                <div v-else class="flex flex-col items-center justify-center py-20 text-slate-300 dark:text-slate-700">
-                    <AlertTriangle class="w-16 h-16 mb-4 opacity-20" />
-                    <p class="text-[11px] font-black uppercase tracking-[0.5em] font-poppins">Segment non localisé</p>
-                </div>
-            </Transition>
+        <div class="p-6 min-h-[calc(100vh-100px)]">
+            <Dashboard v-if="currentView === 'dashboard'" />
+            <DeliveryOrderProcessing v-else-if="currentView === 'deliveryOrderProcessing'" />
+            <ExpeditionClient v-else-if="currentView === 'expeditionClient'" />
+            <Besoins v-else-if="currentView === 'Besoins'" />
         </div>
     </AdminLayout>
 </template>
 
 <script setup>
-import { ref, defineAsyncComponent } from 'vue'
+import { ref } from 'vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 import { 
     LayoutDashboard, 
     Truck, 
     PackageSearch, 
     ShoppingCart,
-    AlertTriangle 
 } from 'lucide-vue-next'
 
-// Lazy load components for performance
-const Dashboard = defineAsyncComponent(() => import('./Dashboard.vue'))
-const DeliveryOrderProcessing = defineAsyncComponent(() => import('./DeliveryOrderProcessing.vue'))
-const ExpeditionClient = defineAsyncComponent(() => import('./ExpeditionClient.vue'))
-const Besoins = defineAsyncComponent(() => import('../../Besoin/Livraison.vue'))
+import Dashboard from './Dashboard.vue'
+import DeliveryOrderProcessing from './DeliveryOrderProcessing.vue'
+import ExpeditionClient from './ExpeditionClient.vue'
+import Besoins from '../../Besoin/Livraison.vue'
 
 const currentView = ref('dashboard')
 
@@ -65,12 +54,6 @@ const menuItems = {
     Besoins: { label: 'Planification Besoins', icon: ShoppingCart }
 }
 
-const views = {
-    dashboard: Dashboard,
-    deliveryOrderProcessing: DeliveryOrderProcessing,
-    expeditionClient: ExpeditionClient,
-    Besoins: Besoins
-}
 </script>
 
 <style scoped>

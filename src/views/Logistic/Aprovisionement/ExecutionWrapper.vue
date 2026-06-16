@@ -19,23 +19,15 @@
       <PlanAprovisionement v-else-if="currentExecutionView === 'PlanAprovisionement'" />
       <Reception v-else-if="currentExecutionView === 'reception'" />
       <TransferConfirmation v-else-if="currentExecutionView === 'transfer'" />
-      <Stock v-else-if="currentExecutionView === 'Stock'" />
-      <Planning v-else-if="currentExecutionView === 'Planning'" />
-      <Fournisseurs v-else-if="currentExecutionView === 'Fournisseurs'" />
-      <Besoins v-else-if="currentExecutionView === 'Besoins'" :department="executionTabs.Besoins.deptProp" />
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue';
-import { LayoutDashboard, FileText, PackageCheck, Truck, Warehouse, CalendarClock, Users, ShoppingCart } from 'lucide-vue-next';
+import { LayoutDashboard, FileText, PackageCheck, Truck } from 'lucide-vue-next';
 import Dashboard from './Dashboard.vue';
 import PlanAprovisionement from './PlanAprovisionement.vue';
-import Stock from './Stock.vue';
-import Planning from './Planning.vue';
-import Fournisseurs from './Fournisseurs.vue';
-import Besoins from '../../Besoin/Approvisionement.vue';
 import Reception from './Plans/Reception.vue';
 import TransferConfirmation from './Plans/TransferConfirmation.vue';
 
@@ -44,10 +36,6 @@ const executionTabs = {
   PlanAprovisionement: { label: 'Approvisionnement', icon: FileText },
   reception: { label: 'Réception', icon: PackageCheck },
   transfer: { label: 'Mise en Dépôt', icon: Truck },
-  Stock: { label: 'Stockage', icon: Warehouse },
-  Planning: { label: 'Planning', icon: CalendarClock },
-  Fournisseurs: { label: 'Fournisseurs', icon: Users },
-  Besoins: { label: 'Besoins', icon: ShoppingCart, deptProp: 'Logistique / Approvisionnement' }
 }
 
 const currentExecutionView = ref('dashboard')

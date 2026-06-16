@@ -440,6 +440,190 @@
       </div>
     </div>
 
+    <!-- Produits à produire -->
+    <div class="bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-white dark:border-slate-800 shadow overflow-hidden">
+      <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3 bg-slate-50/50 dark:bg-slate-950/50">
+        <div class="w-8 h-8 bg-amani-primary text-white rounded-lg flex items-center justify-center shadow">
+          <Package class="w-4 h-4" />
+        </div>
+        <h4 class="text-[9px] font-black uppercase tracking-[0.2em] text-slate-500 font-poppins">Produits à produire &amp; quantités</h4>
+      </div>
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="text-slate-400 text-[8px] font-black uppercase tracking-widest bg-slate-50/20 dark:bg-slate-950/20 border-b border-slate-100 dark:border-slate-800 font-poppins">
+              <th class="p-3">Produit</th>
+              <th class="p-3">Réf.</th>
+              <th class="p-3 text-right">Quantité à produire</th>
+              <th class="p-3 text-right">Priorité</th>
+              <th class="p-3 text-right">Date butoir</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-50 dark:divide-slate-800/50">
+            <tr v-for="p in productionsAPrevoir" :key="p.ref" class="group hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-all">
+              <td class="p-3">
+                <p class="text-xs font-black text-slate-900 dark:text-white font-poppins">{{ p.name }}</p>
+              </td>
+              <td class="p-3">
+                <span class="text-[8px] font-black text-slate-400 font-poppins">{{ p.ref }}</span>
+              </td>
+              <td class="p-3 text-right">
+                <span class="text-xs font-black font-poppins text-slate-900 dark:text-white">{{ p.qty }}</span>
+              </td>
+              <td class="p-3 text-right">
+                <span :class="p.priority === 'Haute' ? 'text-rose-500 bg-rose-500/10 border-rose-500/20' : p.priority === 'Moyenne' ? 'text-amber-500 bg-amber-500/10 border-amber-500/20' : 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20'" class="px-2 py-0.5 rounded-lg text-[7px] font-black uppercase tracking-widest border">
+                  {{ p.priority }}
+                </span>
+              </td>
+              <td class="p-3 text-right text-[8px] font-black text-slate-400 font-poppins">{{ p.deadline }}</td>
+            </tr>
+            <tr v-if="productionsAPrevoir.length === 0">
+              <td colspan="5" class="p-6 text-center text-[8px] text-slate-300 font-black uppercase tracking-widest font-poppins">Aucune production planifiée</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Productions à faire -->
+    <div class="bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-white dark:border-slate-800 shadow overflow-hidden">
+      <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-950/50">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-emerald-600 text-white rounded-lg flex items-center justify-center shadow">
+            <ListChecks class="w-4 h-4" />
+          </div>
+          <h4 class="text-[9px] font-black uppercase tracking-[0.2em] text-slate-500 font-poppins">Productions à faire</h4>
+        </div>
+        <span class="text-[8px] font-black text-slate-400 font-poppins bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-lg">{{ productionsAFaire.length }} ordre(s)</span>
+      </div>
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="text-slate-400 text-[8px] font-black uppercase tracking-widest bg-slate-50/20 dark:bg-slate-950/20 border-b border-slate-100 dark:border-slate-800 font-poppins">
+              <th class="p-3">Ordre</th>
+              <th class="p-3">Produit</th>
+              <th class="p-3 text-right">Qté</th>
+              <th class="p-3">Statut</th>
+              <th class="p-3">Début</th>
+              <th class="p-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-50 dark:divide-slate-800/50">
+            <tr v-for="o in productionsAFaire" :key="o.id" class="group hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-all">
+              <td class="p-3">
+                <span class="text-xs font-black text-slate-900 dark:text-white font-poppins">{{ o.id }}</span>
+              </td>
+              <td class="p-3">
+                <p class="text-xs font-black text-slate-800 dark:text-white font-poppins">{{ o.product }}</p>
+                <p class="text-[7px] font-black text-slate-400 font-poppins">{{ o.ref }}</p>
+              </td>
+              <td class="p-3 text-right text-xs font-black font-poppins text-slate-900 dark:text-white">{{ o.qty }}</td>
+              <td class="p-3">
+                <span :class="o.status === 'En attente' ? 'bg-slate-500/10 text-slate-500 border-slate-500/20' : o.status === 'En cours' ? 'bg-blue-500/10 text-blue-500 border-blue-500/20' : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'" class="px-2 py-0.5 rounded-lg text-[7px] font-black uppercase tracking-widest border whitespace-nowrap">
+                  {{ o.status }}
+                </span>
+              </td>
+              <td class="p-3 text-[8px] font-black text-slate-400 font-poppins">{{ o.start }}</td>
+              <td class="p-3 text-right">
+                <button class="px-3 py-1.5 bg-amani-primary/10 text-amani-primary rounded-lg text-[7px] font-black uppercase tracking-widest hover:bg-amani-primary hover:text-white transition-all border border-amani-primary/20 font-poppins">
+                  Démarrer
+                </button>
+              </td>
+            </tr>
+            <tr v-if="productionsAFaire.length === 0">
+              <td colspan="6" class="p-6 text-center text-[8px] text-slate-300 font-black uppercase tracking-widest font-poppins">Aucun ordre en attente</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Procédures par produit -->
+    <div class="bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-white dark:border-slate-800 shadow overflow-hidden">
+      <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3 bg-slate-50/50 dark:bg-slate-950/50">
+        <div class="w-8 h-8 bg-amber-600 text-white rounded-lg flex items-center justify-center shadow">
+          <FileText class="w-4 h-4" />
+        </div>
+        <h4 class="text-[9px] font-black uppercase tracking-[0.2em] text-slate-500 font-poppins">Procédures par produit — {{ latestOF?.product_name || '—' }}</h4>
+      </div>
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="text-slate-400 text-[8px] font-black uppercase tracking-widest bg-slate-50/20 dark:bg-slate-950/20 border-b border-slate-100 dark:border-slate-800 font-poppins">
+              <th class="p-3">Opération</th>
+              <th class="p-3">Centre</th>
+              <th class="p-3 text-right">Tps std (min)</th>
+              <th class="p-3 text-right">Coût estimé</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-50 dark:divide-slate-800/50">
+            <tr v-for="proc in procedures" :key="proc.id" class="group hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-all">
+              <td class="p-3">
+                <p class="text-xs font-black text-slate-800 dark:text-white font-poppins">{{ proc.name }}</p>
+              </td>
+              <td class="p-3">
+                <span class="text-[8px] font-black text-slate-400 font-poppins">{{ proc.workCenter }}</span>
+              </td>
+              <td class="p-3 text-right text-xs font-black font-poppins text-slate-900 dark:text-white">{{ proc.stdTime }}</td>
+              <td class="p-3 text-right text-xs font-black font-poppins text-slate-900 dark:text-white">{{ proc.cost.toFixed(2) }} €</td>
+            </tr>
+            <tr v-if="procedures.length === 0">
+              <td colspan="4" class="p-6 text-center text-[8px] text-slate-300 font-black uppercase tracking-widest font-poppins">Aucune procédure — générez un OF pour voir les opérations</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Procédures par production -->
+    <div class="bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-white dark:border-slate-800 shadow overflow-hidden">
+      <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3 bg-slate-50/50 dark:bg-slate-950/50">
+        <div class="w-8 h-8 bg-violet-600 text-white rounded-lg flex items-center justify-center shadow">
+          <ClipboardList class="w-4 h-4" />
+        </div>
+        <h4 class="text-[9px] font-black uppercase tracking-[0.2em] text-slate-500 font-poppins">Procédures par production</h4>
+      </div>
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="text-slate-400 text-[8px] font-black uppercase tracking-widest bg-slate-50/20 dark:bg-slate-950/20 border-b border-slate-100 dark:border-slate-800 font-poppins">
+              <th class="p-3">Ordre</th>
+              <th class="p-3">Étape</th>
+              <th class="p-3">Centre</th>
+              <th class="p-3">Opérateur</th>
+              <th class="p-3 text-right">Durée</th>
+              <th class="p-3 text-right">Statut</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-50 dark:divide-slate-800/50">
+            <tr v-for="step in proceduresParProduction" :key="step.id" class="group hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-all">
+              <td class="p-3">
+                <span class="text-[8px] font-black text-slate-400 font-poppins">{{ step.orderRef }}</span>
+              </td>
+              <td class="p-3">
+                <p class="text-xs font-black text-slate-800 dark:text-white font-poppins">{{ step.etape }}</p>
+              </td>
+              <td class="p-3">
+                <span class="text-[8px] font-black text-slate-400 font-poppins">{{ step.center }}</span>
+              </td>
+              <td class="p-3">
+                <span class="text-[8px] font-black text-slate-400 font-poppins">{{ step.operator || '—' }}</span>
+              </td>
+              <td class="p-3 text-right text-xs font-black font-poppins text-slate-900 dark:text-white">{{ step.duration }} min</td>
+              <td class="p-3 text-right">
+                <span :class="step.status === 'Fait' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : step.status === 'En cours' ? 'bg-blue-500/10 text-blue-500 border-blue-500/20' : 'bg-slate-500/10 text-slate-500 border-slate-500/20'" class="px-2 py-0.5 rounded-lg text-[7px] font-black uppercase tracking-widest border whitespace-nowrap">
+                  {{ step.status }}
+                </span>
+              </td>
+            </tr>
+            <tr v-if="proceduresParProduction.length === 0">
+              <td colspan="6" class="p-6 text-center text-[8px] text-slate-300 font-black uppercase tracking-widest font-poppins">Aucune procédure en cours</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- MODAL DE PRÉVISUALISATION -->
     <Modal v-if="showApercu" @close="showApercu = false">
       <template #body>
@@ -519,6 +703,9 @@ import {
   Share2,
   FileText,
   X,
+  Package,
+  ListChecks,
+  ClipboardList,
 } from 'lucide-vue-next'
 import Modal from '@/components/profile/Modal.vue'
 import DynamicDocPreview from '@/components/logistics/DynamicDocPreview.vue'
@@ -593,6 +780,48 @@ const bomDatabase = ref({
 const mockProducts = ref([
   { ref: 'P-FIN-Z', name: 'Produit Fini Z Deluxe' },
   { ref: 'P-FIN-A', name: 'Produit Fini A Standard' },
+])
+
+const productionsAPrevoir = ref([
+  { name: 'Produit Fini Z Deluxe', ref: 'P-FIN-Z', qty: 500, priority: 'Haute', deadline: '2026-07-15' },
+  { name: 'Produit Fini A Standard', ref: 'P-FIN-A', qty: 1200, priority: 'Moyenne', deadline: '2026-07-30' },
+  { name: 'Support Métallique Renforcé', ref: 'SM-R-02', qty: 300, priority: 'Basse', deadline: '2026-08-10' },
+  { name: 'Module Électronique V3', ref: 'ME-V3', qty: 80, priority: 'Haute', deadline: '2026-07-05' },
+])
+
+const procedures = computed(() => {
+  const bomData = latestOF.value ? bomDatabase.value[latestOF.value.product_ref] : null
+  if (!bomData) return []
+  return bomData.operations.map((op) => ({
+    id: op.id,
+    name: op.description,
+    workCenter: op.work_center,
+    stdTime: op.std_time,
+    cost: calculateOperationCost(op),
+  }))
+})
+
+function calculateOperationCost(op) {
+  if (!op) return 0
+  const componentsCost = op.components_consumed.reduce((acc, comp) => acc + (comp.quantity * (comp.unit_cost || 0)), 0)
+  const chargesCost = op.charges.reduce((acc, charge) => {
+    const mainQty = op.outputs?.length > 0 ? op.outputs[0].quantity : 1
+    return acc + (charge.mode === 'UNITAIRE' ? charge.montant * mainQty : (charge.montant || 0))
+  }, 0)
+  return componentsCost + chargesCost
+}
+
+const productionsAFaire = ref([
+  { id: 'OF-2026-201', product: 'Produit Fini Z Deluxe', ref: 'P-FIN-Z', qty: 500, status: 'En attente', start: '2026-07-10' },
+  { id: 'OF-2026-202', product: 'Support Métallique Renforcé', ref: 'SM-R-02', qty: 300, status: 'En attente', start: '2026-07-15' },
+  { id: 'OF-2026-203', product: 'Produit Fini A Standard', ref: 'P-FIN-A', qty: 1200, status: 'En cours', start: '2026-06-20' },
+])
+
+const proceduresParProduction = ref([
+  { id: 1, orderRef: 'OF-2026-201', etape: 'Préparation des matériaux', center: 'Centre Découpe', operator: 'Ahmed B.', duration: 20, status: 'En attente' },
+  { id: 2, orderRef: 'OF-2026-201', etape: 'Assemblage du châssis', center: 'Centre Soudure', operator: null, duration: 45, status: 'En attente' },
+  { id: 3, orderRef: 'OF-2026-203', etape: 'Injection plastique', center: 'Ligne A', operator: 'Sara K.', duration: 15, status: 'Fait' },
+  { id: 4, orderRef: 'OF-2026-203', etape: 'Contrôle qualité', center: 'Labo QA', operator: null, duration: 10, status: 'En cours' },
 ])
 
 const showApercu = ref(false)

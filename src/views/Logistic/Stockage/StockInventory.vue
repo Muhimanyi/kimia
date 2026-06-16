@@ -246,6 +246,7 @@
 import { ref, computed } from 'vue';
 import Modal from '@/components/profile/Modal.vue';
 import { useStockStore } from '@/composables/useStockStore';
+import { stockCategoryLabels, stockCategoryColors } from '@/composables/useStockageStore';
 import { 
     Keyboard, Plus, Trash2, BarChart3, CheckCircle2, 
     X, TrendingUp, TrendingDown, BadgeCheck, PlusCircle,

@@ -37,6 +37,10 @@
         <PlanMarketing v-if="currentBlock === 'planMarketing'" class="animate-in fade-in duration-700" />
         <PlanGeneral v-if="currentBlock === 'planGeneral'" class="animate-in fade-in duration-700" />
         <ExecutionWrapper v-if="currentBlock === 'execution'" />
+        <Besoins v-if="currentBlock === 'besoins'" :department="'Logistique / Approvisionnement'" class="animate-in fade-in duration-700" />
+        <Fournisseurs v-if="currentBlock === 'fournisseurs'" class="animate-in fade-in duration-700" />
+        <Planning v-if="currentBlock === 'planning'" class="animate-in fade-in duration-700" />
+        <Stock v-if="currentBlock === 'stockage'" class="animate-in fade-in duration-700" />
       </div>
     </div>
   </AdminLayout>
@@ -45,16 +49,24 @@
 <script setup>
 import { ref } from 'vue'
 import AdminLayout from '@/components/layout/AdminLayout.vue';
-import { Target, FileText, PlayCircle } from 'lucide-vue-next';
+import { Target, FileText, PlayCircle, ShoppingCart, Users, CalendarClock, Warehouse } from 'lucide-vue-next';
 
 import PlanMarketing from './PlanMarketing.vue';
 import PlanGeneral from './PlanGeneral.vue';
 import ExecutionWrapper from './ExecutionWrapper.vue';
+import Besoins from '../../Besoin/Approvisionement.vue';
+import Fournisseurs from './Fournisseurs.vue';
+import Planning from './Planning.vue';
+import Stock from './Stock.vue';
 
 const blocks = {
   planMarketing: { label: 'Plan Marketing', icon: Target },
   planGeneral: { label: 'Plan Général', icon: FileText },
-  execution: { label: 'Exécution', icon: PlayCircle }
+  execution: { label: 'Exécution', icon: PlayCircle },
+  besoins: { label: 'Besoins', icon: ShoppingCart },
+  fournisseurs: { label: 'Fournisseurs', icon: Users },
+  planning: { label: 'Planning', icon: CalendarClock },
+  stockage: { label: 'Stockage', icon: Warehouse }
 }
 
 const currentBlock = ref('planMarketing')
